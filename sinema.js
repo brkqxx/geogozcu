@@ -358,12 +358,28 @@
     heroDone = true;
     homeMotion();
     if (calm()) return;
-    g.fromTo($('.hx-copy', hero), { opacity: 0, y: 14 },
-      { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out', clearProps: 'opacity,transform' });
+    const t = g.timeline({ defaults: { ease: 'power3.out', clearProps: 'opacity,transform' } });
+    t.fromTo($('.hx-brand', hero), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .65 }, 0)
+      .fromTo($$('.hx-ln > span', hero), { opacity: 0, yPercent: 105 }, { opacity: 1, yPercent: 0, duration: 1.05, stagger: .13, ease: 'expo.out' }, .12)
+      .fromTo($('.hx-lede', hero), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .8 }, .48)
+      .fromTo($('.hx-cta', hero), { opacity: 0, y: 18, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .75, ease: 'back.out(1.25)', clearProps: 'opacity,transform' }, .68)
+      .fromTo($('.hx-cue', hero), { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: .6 }, .94);
   }
 
   /* =================== ANA SAYFA: SADE GİRİŞ =================== */
   function homeMotion() {
+    if (!calm() && 'IntersectionObserver' in window) {
+      const targets = $$('.home-intro-copy, .home-intro-map, .home-live .live-copy, .home-steps li, .home-chips a, .home-final');
+      const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        entry.target.animate([
+          { opacity: .35, transform: 'translateY(26px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 850, easing: 'cubic-bezier(.16,1,.3,1)' });
+      }), { threshold: .12, rootMargin: '0px 0px -32px 0px' });
+      targets.forEach((el) => observer.observe(el));
+    }
     const dial = $('#hm-dial');
     if (!dial || !window.ScrollTrigger) return;
     g.fromTo(dial, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out',
@@ -378,7 +394,7 @@
     // film: veri tasarrufu ya da az hareket tercihinde oynamaz (kapak görseli kalır); ekranda değilken durur
     const vid = $('#hero-video', hero);
     const saveData = navigator.connection && navigator.connection.saveData;
-    const canPlay = () => vid && !saveData && !calm() && root.dataset.route === 'ana' && !document.hidden;
+    const canPlay = () => vid && !vid.ended && !saveData && !calm() && root.dataset.route === 'ana' && !document.hidden;
     let seen = false;
     const sync = () => {
       if (!vid) return;
@@ -386,7 +402,7 @@
       else if (!vid.paused) vid.pause();
     };
     if (vid) {
-      vid.muted = true; vid.defaultMuted = true; vid.playsInline = true;
+      vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.loop = false;
       new IntersectionObserver((ents) => { seen = ents[0].isIntersecting; hero.classList.toggle('on', seen); sync(); }, { threshold: 0.05 }).observe(hero);
       document.addEventListener('visibilitychange', sync);
       window.addEventListener('hashchange', () => setTimeout(sync, 60));

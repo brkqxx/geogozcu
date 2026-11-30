@@ -3262,3 +3262,17 @@ html[data-route=ana]:not(.top-solid) .top .nav{box-shadow:none!important}
 .home-chips a{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
 @media(hover:hover){.home-chips a:hover{transform:translateY(-3px)}}
 @media(max-width:760px){#view-auth .auth-side{display:none!important}}
+
+/* Tek seferlik sinematik giriş ve tutarlı yuvarlak eylemler. */
+@keyframes hero-settle{from{transform:scale(1.055);filter:brightness(.82)}to{transform:scale(1);filter:brightness(1)}}
+.hx .hero-film video{animation:hero-settle 1.8s cubic-bezier(.16,1,.3,1) both!important}
+.home-hero:not(.on) .hero-film video{animation-play-state:paused}
+.btn,.chip,.seg button{border-radius:999px}
+.nav .btn.fire,[data-ui=desktop] .top .nav .btn.fire{border-radius:999px!important;min-height:48px;padding-inline:22px 7px!important}
+.nav .icon-btn,.icon-btn{border-radius:50%}
+.hx-cta{border-radius:999px;min-height:56px;padding:6px 7px 6px 24px;gap:18px}
+.hx-cta i{border-radius:50%;width:42px;height:42px;min-width:42px;min-height:42px}
+.hx-cta:hover i{transform:translateX(2px)}
+.home-chips a{border-radius:999px;padding-inline:18px}
+.home-final .btn,#view-report .btn.big,.auth-box .btn{border-radius:999px}
+@media(prefers-reduced-motion:reduce){.hx .hero-film video{animation:none!important}}
