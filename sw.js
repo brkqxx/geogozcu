@@ -2,7 +2,7 @@
 // - Sayfanın kendisi (index.html): önce ağ; ağ 4 sn'de cevap vermezse önbellekteki sürüm açılır.
 // - Sürüm numaralı dosyalar (app.js?v=…) ve vendor/ kütüphaneleri: önce önbellek (adı değişince yenisi indirilir).
 // - Supabase, harita karoları gibi başka sunuculara giden istekler hiç önbelleğe alınmaz.
-const CACHE = 'risk-haritasi-v61';
+const CACHE = 'risk-haritasi-v62';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/markercluster.js',
   'vendor/markercluster.css', 'vendor/supabase.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const NAV_TIMEOUT = 4000;
@@ -39,7 +39,13 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Sürümlü dosyalar ve kütüphaneler: önbellekte varsa anında
+  // Kod ve stiller: önce ağ; yayın sırasında eski bir kopya önbelleğe girdiyse kalıcı olarak takılı kalmasın.
+  if (url.searchParams.has('v') && /\.(?:css|js)$/.test(url.pathname)) {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then((res) => put(req, res))
+      .catch(() => caches.match(req).then((hit) => hit || Response.error())));
+    return;
+  }
+  // Diğer sürümlü dosyalar ve kütüphaneler: önbellekte varsa anında
   if (url.searchParams.has('v') || url.pathname.includes('/vendor/') || url.pathname.includes('/icons/') || url.pathname.includes('/fonts/')) {
     e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => put(req, res))));
     return;
