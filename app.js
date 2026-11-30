@@ -323,24 +323,41 @@
 
   /* =================== TEMA =================== */
   const THEME_KEY = 'gyrh-theme';
-  const theme = Object.assign({ mode: 'auto', contrast: 'off', text: 'md' },
+  const hex2rgb = (h) => { const n = parseInt(h.replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const shade = (h, p) => '#' + hex2rgb(h).map((v) => {
+    const x = Math.round(p < 0 ? v * (1 + p) : v + (255 - v) * p);
+    return Math.max(0, Math.min(255, x)).toString(16).padStart(2, '0');
+  }).join('');
+  const contrastInk = (h) => {
+    const [r, g, b] = hex2rgb(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) > 0.4 ? '#14201B' : '#ffffff';
+  };
+  const theme = Object.assign({ mode: 'auto', accent: 'forest', custom: '#1F4D3A', contrast: 'off', text: 'md' },
     JSON.parse(localStorage.getItem(THEME_KEY) || '{}'));
-  delete theme.accent;
-  delete theme.custom;
 
   function applyTheme() {
     const root = document.documentElement;
     const dark = theme.mode === 'dark' ||
       (theme.mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     root.dataset.mode = dark ? 'dark' : 'light';
-    root.dataset.accent = 'forest';
-    root.style.removeProperty('--accent');
-    root.style.removeProperty('--accent-d');
-    root.style.removeProperty('--accent-ink');
+    if (theme.accent === 'custom' && theme.custom) {
+      root.dataset.accent = 'custom';
+      root.style.setProperty('--accent', theme.custom);
+      root.style.setProperty('--accent-d', shade(theme.custom, -0.18));
+      root.style.setProperty('--accent-ink', contrastInk(theme.custom));
+    } else {
+      root.dataset.accent = theme.accent;
+      root.style.removeProperty('--accent');
+      root.style.removeProperty('--accent-d');
+      root.style.removeProperty('--accent-ink');
+    }
     root.dataset.contrast = theme.contrast;
     root.dataset.text = theme.text || 'md';
     $$('#set-text .chip').forEach((b) => { const on = b.dataset.text === root.dataset.text; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
     $$('#mode-chips .chip').forEach((b) => b.classList.toggle('on', b.dataset.mode === theme.mode));
+    $$('#accent-swatches .sw[data-accent]').forEach((b) => b.classList.toggle('on', b.dataset.accent === theme.accent));
+    $('#sw-custom').classList.toggle('on', theme.accent === 'custom');
+    $('#accent-custom').value = theme.custom;
     $('#chk-contrast').checked = theme.contrast === 'on';
     localStorage.setItem(THEME_KEY, JSON.stringify(theme));
   }
@@ -417,7 +434,6 @@
   const photosOf = (r) => (r.photo_paths && r.photo_paths.length ? r.photo_paths : (r.photo_path ? [r.photo_path] : []));
 
   let session = null, profile = null, approved = [];
-  let approvedLoaded = false, approvedLoadFailed = false;
   let adminReports = [], adminUsers = [];
   const filt = { cat: 'all', sub: 'all', hood: 'all', level: 'all', q: '', days: 0, open: false, view: false, near: null };
   const admin = { tab: 'overview', cat: 'all', sort: 'new', q: '', uq: '', uf: 'all' };
@@ -774,7 +790,7 @@
   let bboxMode = false, bboxTimer = null;
   const bboxCache = new Map();
   async function loadApproved() {
-    if (!sb) { approvedLoadFailed = true; renderHomeStats(); return; }
+    if (!sb) return;
     const { count } = await sb.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'approved');
     bboxMode = (count || 0) > BBOX_LIMIT;
     let data, error;
@@ -788,10 +804,8 @@
     } else {
       ({ data, error } = await withBusy(sb.from('reports').select(REPORT_COLS).eq('status', 'approved').order('created_at', { ascending: false })));
     }
-    if (error) { approvedLoadFailed = true; renderHomeStats(); toast('Bildirimler yüklenemedi: ' + error.message); return; }
+    if (error) { toast('Bildirimler yüklenemedi: ' + error.message); return; }
     approved = data;
-    approvedLoaded = true;
-    approvedLoadFailed = false;
     await Promise.all([loadVotes(), profile && profile.is_admin ? loadRealNames() : null]);
     fillHoodFilter();
     renderMap();
@@ -1007,12 +1021,6 @@
   // Ana sayfa göstergesi: açık orman yangını riski bildirimlerinin ortanca puanı
   function renderHomeStats() {
     if (!$('#hm-needle')) return;
-    if (!approvedLoaded) {
-      $('#hm-score').textContent = '–';
-      $('#hm-score-lbl').textContent = approvedLoadFailed ? 'Bildirimler yüklenemedi.' : 'Bildirimler yükleniyor…';
-      $('#hm-facts').textContent = approvedLoadFailed ? 'Haritayı açıp yeniden deneyebilirsin.' : 'Haritadaki güncel bildirimler yükleniyor…';
-      return;
-    }
     const open = approved.filter((r) => !r.resolved_at);
     const fire = open.filter((r) => catOf(r) === 'fire').map((r) => r.risk_score || 0).sort((a, b) => a - b);
     const med = fire.length ? fire[Math.floor(fire.length / 2)] : 0;
@@ -1135,9 +1143,8 @@
     $('#count').textContent = filt.near ? 'Konumuna en yakından uzağa sıralı' : list.length + (filt.view ? ' bildirim bu alanda' : ' bildirim gösteriliyor');
     if ($('#btn-list-n')) $('#btn-list-n').textContent = 'Liste · ' + list.length + ' bildirim';
     countTo($('#st-total'), list.length);
-    countTo($('#st-high'), new Set(list.map((r) => r.neighborhood).filter(Boolean)).size);
-    const scores = list.map((r) => r.risk_score || 0).sort((a, b) => a - b);
-    countTo($('#st-week'), scores.length ? scores[Math.floor(scores.length / 2)] : 0);
+    countTo($('#st-high'), list.filter((r) => (r.risk_score || 0) >= 67).length);
+    countTo($('#st-week'), list.filter((r) => Date.now() - new Date(r.created_at) < 7 * 864e5).length);
     updateFilterBadge();
     if (!list.length) {
       ul.innerHTML = '<li class="empty">' + (filt.view ? 'Haritanın bu bölümünde bildirim yok. Uzaklaş ya da haritayı kaydır.' : 'Bu filtrelerle eşleşen bildirim yok.') +
@@ -4544,6 +4551,7 @@
       }
     });
     $('#mode-chips').addEventListener('click', (e) => { const b = e.target.closest('[data-mode]'); if (b) { theme.mode = b.dataset.mode; applyTheme(); } });
+    $('#accent-swatches').addEventListener('click', (e) => { const b = e.target.closest('[data-accent]'); if (b) { theme.accent = b.dataset.accent; applyTheme(); } });
     $('#chk-contrast').addEventListener('change', (e) => { theme.contrast = e.target.checked ? 'on' : 'off'; applyTheme(); });
     $('[data-learn-code]').addEventListener('click', (e) => { e.preventDefault(); $('#pj-code').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }); });
     // hızlı animasyon anahtarı (giriş yapmamış ziyaretçi de kullanabilsin); sahneler sayfa açılırken kurulduğu için yenilenir
@@ -4560,14 +4568,6 @@
       filt.cat = b.dataset.cat;
       $$('#f-cat .chip').forEach((x) => x.classList.toggle('on', x === b));
       fillSubFilter(); renderMap({ fit: true });
-    });
-    $('#home-categories').addEventListener('click', (e) => {
-      const link = e.target.closest('[data-home-cat]'); if (!link) return;
-      filt.cat = link.dataset.homeCat;
-      filt.sub = 'all';
-      $$('#f-cat .chip').forEach((x) => x.classList.toggle('on', x.dataset.cat === filt.cat));
-      fillSubFilter();
-      // Bağlantı haritaya geçer; harita görünür olunca mevcut filtre uygulanır.
     });
     fillSubFilter();
     $('#f-sub').addEventListener('change', (e) => { filt.sub = e.target.value; renderMap({ fit: true }); });
@@ -4657,6 +4657,7 @@
     $('#form-reset-again').addEventListener('submit', onResetAgain);
     bindStrength('rs-pass', 'rs-strength');
     $$('[data-back]').forEach((b) => b.addEventListener('click', () => authTab(b.dataset.back)));
+    $('#accent-custom').addEventListener('input', (e) => { theme.accent = 'custom'; theme.custom = e.target.value; applyTheme(); });
     $('#btn-logout').addEventListener('click', () => doLogout());
 
     // yönetici

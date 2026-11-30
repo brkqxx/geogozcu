@@ -382,22 +382,143 @@
     fontsReady.then(run);
   }
 
-  /* =================== ANA SAYFA: SADE GİRİŞ =================== */
-  function homeMotion() {
-    if (!calm() && 'IntersectionObserver' in window && !root.classList.contains('home-reveal-ready')) {
-      const targets = $$('.home-intro-copy, .home-intro-map, .home-live .live-copy, .home-chips a');
-      const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }), { threshold: 0.12, rootMargin: '0px 0px -20px 0px' });
-      targets.forEach((el) => observer.observe(el));
-      root.classList.add('home-reveal-ready');
+  /* =================== ANA SAYFA: KAYDIRMAYA BAĞLI SAHNELER =================== */
+  // Hepsi kaydırma konumuna bağlı (scrub): geri kaydırınca geri oynar. Yalnız transform/opacity/clip-path değişir (akıcı kalsın).
+  // Az hareket / hafif modda hiç çalışmaz; o zaman sayfa statik tasarımda, her şey görünür kalır.
+  function homeMotion(hero) {
+    if (!window.ScrollTrigger) return;
+    const view = $('#view-home');
+    // 1) Hero: film yuvarlak köşeli bir karta küçülüp geriye yatar, başlık satırları farklı hızlarda yukarı süzülür
+    const film = $('.hero-film', hero);
+    const ht = g.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.6 } });
+    // Yazı tek blok hâlinde solar (satırlar ayrı hızda kayınca üst üste biniyordu). Filmin karta küçülmesi yalnız fareli cihazda:
+    // telefonda video üstünde clip-path animasyonu kaydırmayı takıltıyordu.
+    // Yazı, üst çubuğun altına girmeden (kaydırmanın ilk beşte birinde) kaybolur.
+    if (film && matchMedia('(pointer:fine)').matches) ht.fromTo(film, { clipPath: 'inset(0% 0% 0% 0% round 0px)' }, { clipPath: 'inset(4% 4% 8% 4% round 32px)', duration: 1 }, 0);
+    ht.to($('.hx-copy', hero), { y: -40, opacity: 0, duration: 0.2 }, 0)
+      .to($$('.hx-cue, .hero-note', hero), { opacity: 0, duration: 0.12 }, 0)
+      .to({}, { duration: 1 }, 0); // zaman çizgisi her cihazda aynı uzunlukta kalsın
+
+    // 2) "Ne yapar" metni: kelimeler kaydırdıkça sırayla aydınlanır; ölçüt halkası kaydırmayla döner
+    const say = $('.hm-say', view);
+    const txt = say && $('.say-txt', say);
+    if (txt && !txt.dataset.gsWords) {
+      txt.dataset.gsWords = '1'; // (data-split değil: o ad app.js'in kendi kelime animasyonuna ait)
+      const wrap = (node) => {
+        [...node.childNodes].forEach((n) => {
+          if (n.nodeType === 3) {
+            const frag = document.createDocumentFragment();
+            n.textContent.split(/(\s+)/).forEach((part) => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+              const s = document.createElement('span'); s.className = 'w'; s.textContent = part; frag.appendChild(s);
+            });
+            n.replaceWith(frag);
+          } else if (n.nodeType === 1) wrap(n);
+        });
+      };
+      wrap(txt);
+      g.fromTo($$('.w', txt), { opacity: 0.13 }, { opacity: 1, stagger: 0.1, ease: 'none',
+        scrollTrigger: { trigger: txt, start: 'top 82%', end: 'bottom 42%', scrub: 0.4 } });
     }
-    const dial = $('#hm-dial');
-    if (!dial || !window.ScrollTrigger) return;
-    g.fromTo(dial, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out',
-      scrollTrigger: { trigger: dial, start: 'top 90%', once: true } });
+    if (say) {
+      const st = () => ({ trigger: say, start: 'top bottom', end: 'bottom top', scrub: 0.8 });
+      g.set($$('.say-out, .say-in', say), { svgOrigin: '200 200' }); // halka çemberin tam ortasında dönsün
+      g.fromTo($('.say-out', say), { rotation: -40 }, { rotation: 220, ease: 'none', scrollTrigger: st() });
+      g.fromTo($('.say-in', say), { rotation: 60 }, { rotation: -160, ease: 'none', scrollTrigger: st() });
+      g.fromTo($('.say-ring', say), { scale: 0.82, opacity: 0.4 }, { scale: 1, opacity: 1, ease: 'power1.out',
+        scrollTrigger: { trigger: say, start: 'top 90%', end: 'center 55%', scrub: 0.6 } });
+    }
+
+    // 3) Gösterge kartı hafif 3B dönüşle yerine oturur
+    const dial = $('#hm-dial', view);
+    if (dial) g.fromTo(dial, { rotationY: -28, rotationX: 8, y: 40, transformPerspective: 1100 }, { rotationY: 0, rotationX: 0, y: 0, ease: 'power2.out',
+      scrollTrigger: { trigger: dial, start: 'top 95%', end: 'top 45%', scrub: 0.6 } });
+
+    // 4) "Nasıl çalışır" adımları: kart kart öne doğru devrilerek açılır
+    $$('.home-steps li', view).forEach((li, i) => g.fromTo(li,
+      { rotationX: -80, y: 36, opacity: 0, transformOrigin: '50% 0%' },
+      { rotationX: 0, y: 0, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: li, start: 'top ' + (96 - (i % 2) * 3) + '%', end: 'top 66%', scrub: 0.5 } }));
+
+    // 5) Risk türü çipleri dönerek gelir
+    const chips = $$('.home-chips span', view);
+    if (chips.length) g.from(chips, { rotation: () => g.utils.random(-25, 25), scale: 0.5, opacity: 0, duration: 0.7, stagger: 0.06, ease: 'back.out(2)',
+      scrollTrigger: { trigger: chips[0].parentNode, start: 'top 88%', once: true } });
+
+    // 6) Son çağrı: başlık büyüyerek gelir
+    const fin = $('.home-final h2', view);
+    if (fin) g.fromTo(fin, { scale: 0.8, opacity: 0.2 }, { scale: 1, opacity: 1, ease: 'power2.out',
+      scrollTrigger: { trigger: fin, start: 'top 95%', end: 'top 60%', scrub: 0.5 } });
+
+    pointerMotion(hero);
+  }
+
+  /* =================== ANA SAYFA: FAREYİ TAKİP EDEN HAREKET =================== */
+  // Daire fareye doğru eğilir ve kayar, ok imleci gösterir, alev ve ışık imlece kaçar; gösterge kartı ve başlık da hafifçe tepki verir.
+  // Yalnız fareli cihazlarda ve ilgili bölüm ekrandayken çalışır; pointermove kare başına en fazla bir kez işlenir.
+  function pointerMotion(hero) {
+    if (!matchMedia('(pointer:fine)').matches) return;
+    const view = $('#view-home');
+    const clamp = (v, a) => Math.max(-a, Math.min(a, v));
+    const quick = (el, props, duration = 0.7) => props.reduce((o, p) => { o[p] = g.quickTo(el, p, { duration, ease: 'power3' }); return o; }, {});
+    const watch = (el) => { const st = { on: false }; new IntersectionObserver((e) => { st.on = e[0].isIntersecting; }).observe(el); return st; };
+    const scenes = [];
+
+    const say = $('.hm-say', view), ring = say && $('.say-ring', say), svg = ring && $('svg', ring);
+    if (svg) {
+      const st = watch(say);
+      g.set(svg, { transformPerspective: 800 });
+      g.set($$('.say-look, .say-spin', svg), { svgOrigin: '200 200' });
+      const body = quick(svg, ['x', 'y', 'rotationX', 'rotationY']);
+      const flame = quick($('.say-fl', svg), ['x', 'y'], 0.45);
+      const glow = quick($('.say-glow', svg), ['x', 'y'], 0.9);
+      const spin = quick($('.say-spin', svg), ['rotation'], 1.2);
+      const look = quick($('.say-look', svg), ['rotation'], 0.35);
+      let ang = 0; // açı birikimli tutulur: ok -180/180 sınırında ters yönden dönmesin
+      scenes.push((mx, my) => {
+        if (!st.on) return;
+        const r = ring.getBoundingClientRect(), dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2);
+        body.x(clamp(dx * 0.1, 70)); body.y(clamp(dy * 0.1, 70));
+        body.rotationY(clamp(dx / 16, 26)); body.rotationX(clamp(-dy / 16, 26));
+        flame.x(clamp(dx * 0.05, 26)); flame.y(clamp(dy * 0.05, 26));
+        glow.x(clamp(dx * 0.09, 46)); glow.y(clamp(dy * 0.09, 46));
+        spin.rotation(dx / innerWidth * 150);
+        const want = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+        ang += ((want - ang + 540) % 360) - 180;
+        look.rotation(ang);
+      });
+    }
+
+    const dial = $('#hm-dial', view), dialSvg = dial && $('svg', dial);
+    if (dialSvg) {
+      const st = watch(dial);
+      g.set(dialSvg, { transformPerspective: 700 });
+      const t = quick(dialSvg, ['rotationX', 'rotationY', 'x', 'y']);
+      scenes.push((mx, my) => {
+        if (!st.on) return;
+        const r = dial.getBoundingClientRect(), dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2);
+        t.rotationY(clamp(dx / 22, 16)); t.rotationX(clamp(-dy / 22, 16)); t.x(clamp(dx * 0.03, 12)); t.y(clamp(dy * 0.03, 12));
+      });
+    }
+
+    const embers = $('.hx-embers', hero), light = $('.hx-glow', hero);
+    if (embers || light) {
+      const st = watch(hero);
+      const e = embers && quick(embers, ['x', 'y'], 1.3), l = light && quick(light, ['x', 'y'], 1.1);
+      scenes.push((mx, my) => {
+        if (!st.on) return;
+        const nx = mx / innerWidth - 0.5, ny = my / innerHeight - 0.5;
+        if (e) { e.x(-nx * 70); e.y(-ny * 40); }
+        if (l) { l.x(nx * innerWidth * 0.5 - innerWidth * 0.12); l.y(ny * innerHeight * 0.5); }
+      });
+    }
+
+    let mx = 0, my = 0, raf = 0;
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || root.dataset.route !== 'ana') return;
+      mx = e.clientX; my = e.clientY;
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; scenes.forEach((f) => f(mx, my)); });
+    }, { passive: true });
   }
 
   /* =================== HERO FİLMİ, ÜST ÇUBUK, İMLEÇ =================== */
@@ -424,6 +545,25 @@
     // üst çubuk: hero geçilince opak
     const top = () => root.classList.toggle('top-solid', root.dataset.route === 'ana' && scrollY > hero.offsetHeight - 90);
     addEventListener('scroll', top, { passive: true }); addEventListener('hashchange', () => setTimeout(top, 60)); top();
+  }
+
+  // Kayan şerit (sonsuz)
+  function marquee() {
+    $$('.mq-track').forEach((tr) => {
+      if (tr.dataset.go) return; tr.dataset.go = '1';
+      tr.innerHTML += tr.innerHTML;
+      const kids = $$(':scope > *', tr); kids.slice(kids.length / 2).forEach((el) => el.setAttribute('aria-hidden', 'true'));
+      const tw = g.to(tr, { xPercent: -50, duration: 38, ease: 'none', repeat: -1 });
+      // ekranda değilken boşuna çalışmasın
+      // kaydırma hızına göre hızlanır, yukarı kaydırınca ters yöne akar, sonra sakinleşir
+      let dir = 1;
+      if (window.ScrollTrigger) ScrollTrigger.create({ trigger: tr, start: 'top bottom', end: 'bottom top', onToggle: (s) => tw.paused(!s.isActive),
+        onUpdate: (s) => {
+          const v = s.getVelocity(); if (Math.abs(v) < 30) return;
+          dir = v < 0 ? -1 : 1;
+          g.to(tw, { timeScale: dir * Math.min(1 + Math.abs(v) / 220, 7), duration: 0.2, overwrite: true, onComplete: () => g.to(tw, { timeScale: dir, duration: 1.4, ease: 'power2.out' }) });
+        } });
+    });
   }
 
   /* =================== KAYDIRINCA BELİRME =================== */
@@ -795,6 +935,7 @@
       if (r === 'ana') heroIntro();
       if (r === 'giris') authIntro();
       pageIn(view);
+      marquee();
       $$('[data-guide]', view || document).forEach(mountGuide);
       reveals(view);
       if (window.ScrollTrigger) ScrollTrigger.refresh();
