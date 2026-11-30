@@ -18,7 +18,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F4D3A'/%3E%3Cpath d='M16 6c1.5 4 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 0 2.5 1 3 1 3 0-4 0-6 1.5-9z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="vendor/markercluster.css">
-<link rel="stylesheet" href="style.css?v=56">
+<link rel="stylesheet" href="style.css?v=57">
 </head>
 <body>
 
@@ -32,7 +32,7 @@
     <button type="button" id="splash-retry">Yeniden dene</button>
   </div>
 </div>
-<script src="splash.js?v=56"></script>
+<script src="splash.js?v=57"></script>
 <div id="topbar" aria-hidden="true"><i></i></div>
 
 <header class="top">
@@ -223,9 +223,9 @@
   <section id="view-home" class="view page home" hidden>
     <div class="home-hero hx">
       <div class="hero-film" aria-hidden="true">
-        <video id="hero-video" muted loop playsinline preload="none" poster="media/hero-kapak.jpg?v=56" disablepictureinpicture>
-          <source src="media/hero.webm?v=56" type="video/webm">
-          <source src="media/hero.mp4?v=56" type="video/mp4">
+        <video id="hero-video" muted loop playsinline preload="none" poster="media/hero-kapak.jpg?v=57" disablepictureinpicture>
+          <source src="media/hero.webm?v=57" type="video/webm">
+          <source src="media/hero.mp4?v=57" type="video/mp4">
         </video>
         <div class="hx-glow"></div>
         <div class="hx-embers"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -282,9 +282,9 @@
 
     <section class="gd-wrap" id="rehber" aria-labelledby="gd-h">
       <header class="gd-head"><span class="mono-k">PROJE VİDEOSU</span><h2 id="gd-h">Bir kıvılcımdan önce.</h2><p>GeoGözcü'nün neden yapıldığını ve nasıl çalıştığını izle: sitenin gerçek kaydı, Türkçe anlatım ve altyazıyla.</p></header>
-      <video class="pv" controls preload="none" playsinline width="1920" height="1080" data-poster="media/proje-kapak.jpg?v=56" aria-describedby="hm-pv-not">
-        <source src="media/proje-480.mp4?v=56" type="video/mp4" media="(max-width: 700px)">
-        <source src="media/proje.mp4?v=56" type="video/mp4">
+      <video class="pv" controls preload="none" playsinline width="1920" height="1080" data-poster="media/proje-kapak.jpg?v=57" aria-describedby="hm-pv-not">
+        <source src="media/proje-480.mp4?v=57" type="video/mp4" media="(max-width: 700px)">
+        <source src="media/proje.mp4?v=57" type="video/mp4">
         Tarayıcın videoyu oynatamıyor. <a href="media/proje.mp4" download>Videoyu indir (MP4)</a>.
       </video>
       <p class="small muted pv-not" id="hm-pv-not">Görüntüler bu sitenin gerçek kaydıdır; anlatım sesi yapay zekâ ile üretilmiştir. <a href="#/proje">Harita videosu ve daha fazlası</a></p>
@@ -292,7 +292,7 @@
 
     <div class="home-rows" id="home-more">
       <section class="home-row">
-        <h2>Nasıl çalışır?</h2>
+        <div class="home-row-head"><span class="home-eyebrow">01 / KATILIM</span><h2>Gördüğün yeri<br>haritaya taşı.</h2><p>İlk bildirimini birkaç adımda oluştur.</p></div>
         <ol class="home-steps">
           <li><b>Konumu işaretle</b><small>Telefonun konumu alınır; ilçe ve mahalle kendiliğinden bulunur.</small></li>
           <li><b>Fotoğraf çek</b><small>Güvenli bir mesafeden. Yüz ve plaka görünmesin.</small></li>
@@ -301,22 +301,22 @@
         </ol>
       </section>
       <section class="home-row">
-        <h2>Neleri haritalıyoruz?</h2>
+        <div class="home-row-head"><span class="home-eyebrow">02 / KAPSAM</span><h2>Neleri<br>haritalıyoruz?</h2></div>
         <div>
           <p>Ana odağımız <b>orman yangını riski</b>: kuru ot birikimi, ormana bitişik evler, kontrolsüz yakım, eksik hidrant. Ayrıca patlak boru gibi <b>acil arızalar</b>, sel, atık, altyapı ve yol hasarları.</p>
           <div class="home-chips"><span data-css="--c:#B42318">Yangın riski</span><span data-css="--c:#E11D48">Acil arıza</span><span data-css="--c:#1D4ED8">Sel</span><span data-css="--c:#A16207">Atık</span><span data-css="--c:#6D28D9">Altyapı</span><span data-css="--c:#0F766E">Yol</span></div>
         </div>
       </section>
       <section class="home-row">
-        <h2>Birlikte takip</h2>
+        <div class="home-row-head"><span class="home-eyebrow">03 / TOPLULUK</span><h2>Birlikte takip.</h2></div>
         <p>Haritadaki bir yerden geçtin mi? <b>Düzelmiş</b> ya da <b>Hâlâ var</b> de. Çoğunluk “düzelmiş” derse yöneticiler inceler. Her bildirim puan kazandırır; rozetler topla, lider tablosunda yüksel.</p>
       </section>
-      <section class="home-row">
-        <h2>Önce güvenlik</h2>
+      <section class="home-row home-row-safety">
+        <div class="home-row-head"><span class="home-eyebrow">04 / GÜVENLİK</span><h2>Önce güvenlik.</h2></div>
         <p>Bu harita <b>aktif yangınları göstermez</b>. Yanan bir yer görürsen bildirim yapma, hemen <a href="tel:112">112</a>'yi ara. Patlak boru için 185, elektrik için 186, doğalgaz için 187.</p>
       </section>
       <section class="home-row">
-        <h2>Proje</h2>
+        <div class="home-row-head"><span class="home-eyebrow">05 / AÇIK YÖNTEM</span><h2>Veriye yakından bak.</h2></div>
         <p>Yöntem, risk puanının nasıl hesaplandığı, canlı bulgular ve indirilebilir veri seti <a href="#/proje">proje sayfasında</a>.</p>
       </section>
       <div class="home-final">
@@ -359,10 +359,10 @@
       </div>
       <div class="mini-stats" aria-label="Özet">
         <div><b id="st-total">0</b><span>bildirim</span></div>
-        <div><b id="st-high" class="hi">0</b><span>yüksek riskli</span></div>
-        <div><b id="st-week">0</b><span>son 7 gün</span></div>
+        <div><b id="st-high">0</b><span>mahalle</span></div>
+        <div><b id="st-week">0</b><span>ortanca puan</span></div>
       </div>
-      <details class="filter-box" id="filter-box" open>
+      <details class="filter-box" id="filter-box">
       <summary>Filtrele ve ara <b class="filter-count" id="filter-count" hidden>0</b><button type="button" class="linkish small f-reset" id="f-reset" hidden>Sıfırla</button></summary>
       <div class="filters">
         <label for="f-search">Ara</label>
@@ -644,7 +644,7 @@
   <!-- KAYIT / GİRİŞ -->
   <section id="view-auth" class="view auth" hidden>
     <div class="auth-side">
-      <div class="auth-film" aria-hidden="true"><video data-film muted loop playsinline preload="none" poster="media/hero-kapak.jpg?v=56" disablepictureinpicture><source src="media/hero.webm?v=56" type="video/webm"><source src="media/hero.mp4?v=56" type="video/mp4"></video><i></i></div>
+      <div class="auth-film" aria-hidden="true"><video data-film muted loop playsinline preload="none" poster="media/hero-kapak.jpg?v=57" disablepictureinpicture><source src="media/hero.webm?v=57" type="video/webm"><source src="media/hero.mp4?v=57" type="video/mp4"></video><i></i></div>
       <div class="brand"><span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 2 1 2 0-3 0-5 1-7z"/></svg></span><span class="brand-name" data-appname>GeoGözcü</span></div>
       <div class="about">
         <span class="kicker reveal">Küresel sorun · Yerel çözüm</span>
@@ -860,18 +860,18 @@
       <div class="pv-grid">
         <figure>
           <figcaption><b>Proje videosu</b><span>Sorun, yöntem, puanlama ve bulgular</span></figcaption>
-          <video class="pv" controls preload="none" playsinline width="1920" height="1080" data-poster="media/proje-kapak.jpg?v=56" aria-describedby="pv-not">
-            <source src="media/proje-480.mp4?v=56" type="video/mp4" media="(max-width: 700px)">
-            <source src="media/proje.mp4?v=56" type="video/mp4">
+          <video class="pv" controls preload="none" playsinline width="1920" height="1080" data-poster="media/proje-kapak.jpg?v=57" aria-describedby="pv-not">
+            <source src="media/proje-480.mp4?v=57" type="video/mp4" media="(max-width: 700px)">
+            <source src="media/proje.mp4?v=57" type="video/mp4">
             Tarayıcın videoyu oynatamıyor. <a href="media/proje.mp4" download>Videoyu indir (MP4)</a>.
           </video>
           <p class="small"><a href="media/proje.mp4" download="GeoGozcu-proje-videosu.mp4">MP4 indir</a> · <a href="media/proje.srt" download="GeoGozcu-proje-videosu.srt">Altyazı (SRT)</a></p>
         </figure>
         <figure id="pj-map-video">
           <figcaption><b>Harita videosu</b><span>Harita nasıl okunur, bildirim nasıl yapılır</span></figcaption>
-          <video class="pv" controls preload="none" playsinline width="1920" height="1080" data-poster="media/harita-kapak.jpg?v=56" aria-describedby="pv-not">
-            <source src="media/harita-480.mp4?v=56" type="video/mp4" media="(max-width: 700px)">
-            <source src="media/harita.mp4?v=56" type="video/mp4">
+          <video class="pv" controls preload="none" playsinline width="1920" height="1080" data-poster="media/harita-kapak.jpg?v=57" aria-describedby="pv-not">
+            <source src="media/harita-480.mp4?v=57" type="video/mp4" media="(max-width: 700px)">
+            <source src="media/harita.mp4?v=57" type="video/mp4">
             Tarayıcın videoyu oynatamıyor. <a href="media/harita.mp4" download>Videoyu indir (MP4)</a>.
           </video>
           <p class="small"><a href="media/harita.mp4" download="GeoGozcu-harita-videosu.mp4">MP4 indir</a> · <a href="media/harita.srt" download="GeoGozcu-harita-videosu.srt">Altyazı (SRT)</a></p>
@@ -1092,21 +1092,21 @@
 
         <nav class="set-menu" aria-label="Ayarlar menüsü">
           <p class="set-group">Hesap ayarları</p>
-          <a href="#/ayarlar/profil" data-go="profil"><i>🎨</i><span>Profil ve avatar<small>Fotoğraf, emoji, nametag, tanıtım</small></span></a>
-          <a href="#/ayarlar/kullanici-adi" data-go="kullanici-adi"><i>🏷️</i><span>Kullanıcı adı<small id="menu-un-sub">72 saatte bir değiştirilebilir</small></span></a>
-          <a href="#/ayarlar/hesap" data-go="hesap"><i>🪪</i><span>Hesap bilgileri<small>E-posta, üyelik, rozetler</small></span></a>
-          <a href="#/ayarlar/guvenlik" data-go="guvenlik"><i>🔒</i><span>Güvenlik ve şifre<small>Şifre, cihazlar, oturumlar</small></span></a>
-          <a href="#/yonetici" data-admin hidden class="admin-row"><i>🛡️</i><span>Yönetici paneli<small>Bildirimler, kullanıcılar, banlama</small></span></a>
-          <button type="button" data-admin hidden class="admin-row" id="btn-mytags"><i>🏅</i><span>Rozetlerimi düzenle<small>Kurucu, Yönetici vb. rozetleri kendinden kaldır veya ekle</small></span></button>
+          <a href="#/ayarlar/profil" data-go="profil"><i><svg class="set-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="9" r="1"/><circle cx="15" cy="8" r="1"/><circle cx="16" cy="14" r="1"/><path d="M12 21c-1.6 0-2.3-.8-2.3-1.8 0-1.2 1.2-1.8 2.2-1.8h1.3"/></svg></i><span>Profil ve avatar<small>Fotoğraf, emoji, nametag, tanıtım</small></span></a>
+          <a href="#/ayarlar/kullanici-adi" data-go="kullanici-adi"><i><svg class="set-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V4h7l10 10-6 6L3 9V7Z"/><circle cx="7.5" cy="7.5" r="1"/></svg></i><span>Kullanıcı adı<small id="menu-un-sub">72 saatte bir değiştirilebilir</small></span></a>
+          <a href="#/ayarlar/hesap" data-go="hesap"><i><svg class="set-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M5.5 16c.7-1.8 2-2.5 3.5-2.5s2.8.7 3.5 2.5M15 9h4M15 13h4"/></svg></i><span>Hesap bilgileri<small>E-posta, üyelik, rozetler</small></span></a>
+          <a href="#/ayarlar/guvenlik" data-go="guvenlik"><i><svg class="set-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></i><span>Güvenlik ve şifre<small>Şifre, cihazlar, oturumlar</small></span></a>
+          <a href="#/yonetici" data-admin hidden class="admin-row"><i><svg class="set-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 8 3v6c0 5-3.5 8.3-8 11-4.5-2.7-8-6-8-11V5l8-3Z"/><path d="m9 12 2 2 4-4"/></svg></i><span>Yönetici paneli<small>Bildirimler, kullanıcılar, banlama</small></span></a>
+          <button type="button" data-admin hidden class="admin-row" id="btn-mytags"><i><svg class="set-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="5"/><path d="m8 10-3-7h5l2 6 2-6h5l-3 7M12 12v4"/></svg></i><span>Rozetlerimi düzenle<small>Kurucu, Yönetici vb. rozetleri kendinden kaldır veya ekle</small></span></button>
           <p class="set-group">Tercihler</p>
-          <a href="#/ayarlar/bildirimler" data-go="bildirimler"><i>🔔</i><span>Bildirimler<small>Anlık, e-posta, duyurular</small></span></a>
-          <a href="#/ayarlar/gorunum" data-go="gorunum"><i>🌗</i><span>Görünüm<small>Tema, harita, animasyonlar</small></span></a>
-          <a href="#/ayarlar/cihaz" data-go="cihaz"><i>📱</i><span>Bu cihaz<small>Ana ekrana ekle</small></span></a>
+          <a href="#/ayarlar/bildirimler" data-go="bildirimler"><i><svg class="set-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9ZM10 21h4"/></svg></i><span>Bildirimler<small>Anlık, e-posta, duyurular</small></span></a>
+          <a href="#/ayarlar/gorunum" data-go="gorunum"><i><svg class="set-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z"/></svg></i><span>Görünüm<small>Tema, harita, animasyonlar</small></span></a>
+          <a href="#/ayarlar/cihaz" data-go="cihaz"><i><svg class="set-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></i><span>Bu cihaz<small>Ana ekrana ekle</small></span></a>
           <p class="set-group">Yardım ve eğitim</p>
-          <a href="#/ayarlar/yardim" data-go="yardim"><i>🎓</i><span>Yardım merkezi<small>Tanıtım turu, rehber, SSS</small></span></a>
+          <a href="#/ayarlar/yardim" data-go="yardim"><i><svg class="set-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5L2 9ZM6 11v5c3 3 9 3 12 0v-5M22 9v7"/></svg></i><span>Yardım merkezi<small>Tanıtım turu, rehber, SSS</small></span></a>
           <p class="set-group">Diğer</p>
-          <a href="#/ayarlar/sil" data-go="sil" class="danger-row"><i>🗑️</i><span>Hesabı sil<small>Kalıcı olarak</small></span></a>
-          <button type="button" class="set-logout" id="btn-logout2">🚪 Çıkış yap</button>
+          <a href="#/ayarlar/sil" data-go="sil" class="danger-row"><i><svg class="set-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M9 6V4h6v2M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg></i><span>Hesabı sil<small>Kalıcı olarak</small></span></a>
+          <button type="button" class="set-logout" id="btn-logout2">Çıkış yap</button>
         </nav>
       </aside>
 
@@ -1188,7 +1188,7 @@
           <label class="switch"><input type="checkbox" id="n-email"><span></span><div>E-posta bildirimleri<small class="muted">Bildirimin onaylandığında, rozet kazandığında e-posta. (Site e-posta sunucusu kurulunca gönderilir.)</small></div></label>
           <label class="switch"><input type="checkbox" id="n-system"><span></span><div>Sistem duyuruları<small class="muted">Yöneticilerin herkese gönderdiği duyurular. “Acil” duyurular her zaman gelir.</small></div></label>
           <label class="switch"><input type="checkbox" id="set-sound"><span></span><div>Ses<small class="muted">Yeni bildirim gelince kısa bir ses çal.</small></div></label>
-          <button type="button" class="btn ghost" id="n-test">🔔 Deneme bildirimi göster</button>
+          <button type="button" class="btn ghost" id="n-test">Deneme bildirimi göster</button>
         </div>
 
         <!-- GÖRÜNÜM -->
@@ -1196,9 +1196,9 @@
           <h2>Görünüm</h2>
           <span class="label">Tema</span>
           <div class="chips" id="set-mode">
-            <button type="button" class="chip" data-mode="light">☀️ Açık</button>
-            <button type="button" class="chip" data-mode="dark">🌙 Koyu</button>
-            <button type="button" class="chip" data-mode="auto">⚙️ Sistem</button>
+            <button type="button" class="chip" data-mode="light">Açık</button>
+            <button type="button" class="chip" data-mode="dark">Koyu</button>
+            <button type="button" class="chip" data-mode="auto">Sistem</button>
           </div>
           <span class="label">Varsayılan harita</span>
           <div class="chips" id="set-basemap">
@@ -1322,13 +1322,13 @@
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/markercluster.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="config.js?v=56"></script>
-<script src="sinirlar.js?v=56"></script>
-<script src="harita-araclari.js?v=56"></script>
-  <script src="app.js?v=56"></script>
+<script src="config.js?v=57"></script>
+<script src="sinirlar.js?v=57"></script>
+<script src="harita-araclari.js?v=57"></script>
+  <script src="app.js?v=57"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/SplitText.min.js"></script>
-<script src="sinema.js?v=56"></script>
+<script src="sinema.js?v=57"></script>
 </body>
 </html>

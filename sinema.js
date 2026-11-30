@@ -389,12 +389,11 @@
     if (!window.ScrollTrigger) return;
     const view = $('#view-home');
     // 1) Hero: film yuvarlak köşeli bir karta küçülüp geriye yatar, başlık satırları farklı hızlarda yukarı süzülür
-    const film = $('.hero-film', hero);
     const ht = g.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.6 } });
     // Yazı tek blok hâlinde solar (satırlar ayrı hızda kayınca üst üste biniyordu). Filmin karta küçülmesi yalnız fareli cihazda:
     // telefonda video üstünde clip-path animasyonu kaydırmayı takıltıyordu.
     // Yazı, üst çubuğun altına girmeden (kaydırmanın ilk beşte birinde) kaybolur.
-    if (film && matchMedia('(pointer:fine)').matches) ht.fromTo(film, { clipPath: 'inset(0% 0% 0% 0% round 0px)' }, { clipPath: 'inset(4% 4% 8% 4% round 32px)', duration: 1 }, 0);
+    // Video üstünde kayan clip-path her karede yeniden boyama yapıyordu.
     ht.to($('.hx-copy', hero), { y: -40, opacity: 0, duration: 0.2 }, 0)
       .to($$('.hx-cue, .hero-note', hero), { opacity: 0, duration: 0.12 }, 0)
       .to({}, { duration: 1 }, 0); // zaman çizgisi her cihazda aynı uzunlukta kalsın
@@ -435,10 +434,7 @@
     if (dial) g.fromTo(dial, { rotationY: -28, rotationX: 8, y: 40, transformPerspective: 1100 }, { rotationY: 0, rotationX: 0, y: 0, ease: 'power2.out',
       scrollTrigger: { trigger: dial, start: 'top 95%', end: 'top 45%', scrub: 0.6 } });
 
-    // 4) "Nasıl çalışır" adımları: kart kart öne doğru devrilerek açılır
-    $$('.home-steps li', view).forEach((li, i) => g.fromTo(li,
-      { rotationX: -80, y: 36, opacity: 0, transformOrigin: '50% 0%' },
-      { rotationX: 0, y: 0, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: li, start: 'top ' + (96 - (i % 2) * 3) + '%', end: 'top 66%', scrub: 0.5 } }));
+    // Adımlar sabit kalır; kaydırırken 3B dönüş için sürekli iş yapılmaz.
 
     // 5) Risk türü çipleri dönerek gelir
     const chips = $$('.home-chips span', view);
@@ -450,7 +446,8 @@
     if (fin) g.fromTo(fin, { scale: 0.8, opacity: 0.2 }, { scale: 1, opacity: 1, ease: 'power2.out',
       scrollTrigger: { trigger: fin, start: 'top 95%', end: 'top 60%', scrub: 0.5 } });
 
-    pointerMotion(hero);
+    // İmleçle takip eden çoklu SVG ve ışık animasyonları düşük güçlü cihazlarda
+    // gereksiz kare üretir. Ana sayfanın hareketi giriş ve kaydırma sahneleriyle sınırlı.
   }
 
   /* =================== ANA SAYFA: FAREYİ TAKİP EDEN HAREKET =================== */
