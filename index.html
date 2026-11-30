@@ -18,7 +18,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F4D3A'/%3E%3Cpath d='M16 6c1.5 4 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 0 2.5 1 3 1 3 0-4 0-6 1.5-9z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="vendor/markercluster.css">
-<link rel="stylesheet" href="style.css?v=57">
+<link rel="stylesheet" href="style.css?v=58">
 </head>
 <body>
 
@@ -32,7 +32,7 @@
     <button type="button" id="splash-retry">Yeniden dene</button>
   </div>
 </div>
-<script src="splash.js?v=57"></script>
+<script src="splash.js?v=58"></script>
 <div id="topbar" aria-hidden="true"><i></i></div>
 
 <header class="top">
@@ -69,17 +69,6 @@
       <button type="button" class="chip" data-mode="dark">Koyu</button>
       <button type="button" class="chip" data-mode="auto">Sistem</button>
     </div>
-    <span class="menu-title">Vurgu rengi</span>
-    <div class="swatches" id="accent-swatches">
-      <button type="button" class="sw" data-accent="forest" data-css="--s:#1F4D3A" aria-label="Orman yeşili"></button>
-      <button type="button" class="sw" data-accent="ember" data-css="--s:#C2410C" aria-label="Kor turuncusu"></button>
-      <button type="button" class="sw" data-accent="sky" data-css="--s:#1D4ED8" aria-label="Gök mavisi"></button>
-      <button type="button" class="sw" data-accent="plum" data-css="--s:#6D28D9" aria-label="Mor"></button>
-      <button type="button" class="sw" data-accent="slate" data-css="--s:#334155" aria-label="Füme"></button>
-      <label class="sw custom" id="sw-custom" data-css="--s:var(--accent)" title="Kendi rengini seç">
-        <input type="color" id="accent-custom" value="#1F4D3A" aria-label="Kendi vurgu rengini seç">
-      </label>
-    </div>
     <label class="check"><input type="checkbox" id="chk-contrast">Yüksek kontrast</label>
     <label class="check"><input type="checkbox" id="chk-motion">Animasyonlar</label>
   </div>
@@ -90,7 +79,7 @@
 <div class="bell-scrim" id="bell-scrim" hidden></div>
 <section id="bell-panel" class="bell-panel" hidden role="dialog" aria-label="Bildirimler">
   <div class="bell-head">
-    <b>🔔 Bildirimler</b>
+    <b>Bildirimler</b>
     <button type="button" class="linkish small" id="btn-readall">Tümünü okundu say</button>
     <button type="button" class="bell-x" id="bell-x" aria-label="Kapat">×</button>
   </div>
@@ -223,39 +212,36 @@
   <section id="view-home" class="view page home" hidden>
     <div class="home-hero hx">
       <div class="hero-film" aria-hidden="true">
-        <video id="hero-video" muted loop playsinline preload="none" poster="media/hero-kapak.jpg?v=57" disablepictureinpicture>
-          <source src="media/hero.webm?v=57" type="video/webm">
-          <source src="media/hero.mp4?v=57" type="video/mp4">
+        <video id="hero-video" muted loop playsinline preload="none" poster="media/hero-kapak.jpg?v=58" disablepictureinpicture>
+          <source src="media/hero.webm?v=58" type="video/webm">
+          <source src="media/hero.mp4?v=58" type="video/mp4">
         </video>
-        <div class="hx-glow"></div>
-        <div class="hx-embers"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="hx-shade" aria-hidden="true"><i class="h"></i><i class="v"></i><i class="r"></i></div>
       <span class="hero-note">Temsilî görüntü</span>
       <div class="hx-copy">
         <a class="hx-brand" href="#/proje">geogözcü<span> · EGEV 100. Yıl Anadolu Lisesi TÜBİTAK projesi</span></a>
-        <h1 class="home-title hx-title" aria-label="Gaziemir'in dijital yangın gözcüsü"><span class="hx-ln" aria-hidden="true"><span>Gaziemir'in</span></span><span class="hx-ln" aria-hidden="true"><span>dijital yangın</span></span><span class="hx-ln" aria-hidden="true"><span>gözcüsü</span></span></h1>
-        <p class="hx-lede"><span>Kuru ot, ormana bitişik evler, eksik hidrantlar…</span> <span>Riski, yangın çıkmadan önce birlikte haritalıyoruz.</span></p>
+        <h1 class="home-title hx-title" aria-label="Riski yangından önce gör"><span class="hx-ln" aria-hidden="true"><span>Riski yangından</span></span><span class="hx-ln" aria-hidden="true"><span>önce gör.</span></span></h1>
+        <p class="hx-lede"><span>Gaziemir'deki yangın risklerini birlikte haritalıyoruz.</span><span>Gör, bildir, takip et.</span></p>
         <div class="home-cta hx-act">
-          <a class="hx-cta" href="#/harita"><span>Haritayı aç</span><i aria-hidden="true"><svg viewBox="0 0 5 8"><path d="M.6.6 4 4 .6 7.4"/></svg></i></a>
+          <a class="hx-cta" href="#/harita"><span>Canlı haritayı keşfet</span><i aria-hidden="true"><svg viewBox="0 0 5 8"><path d="M.6.6 4 4 .6 7.4"/></svg></i></a>
           <a class="hx-link" href="#/bildir" data-auth hidden>Riskli alan bildir</a>
         </div>
       </div>
       <button type="button" class="home-down hx-cue" id="home-down" aria-label="Nasıl çalıştığını görmek için aşağı kaydır"><span>Kaydır</span><svg viewBox="0 0 11 6" aria-hidden="true"><path d="M.7.7 5.5 5.3 10.3.7"/></svg></button>
     </div>
 
-    <section class="hm-say" aria-label="GeoGözcü ne yapar?">
-      <p class="say-txt">Yangınların çoğu, gözden kaçan küçük bir riskle başlar. <em>Kuru bir ot yığını. Ormana dayanan bir bahçe. Kapalı bir yangın yolu.</em> GeoGözcü bu riskleri <b>yangından önce</b> görünür kılar.</p>
-      <div class="say-ring" aria-hidden="true">
-        <svg viewBox="0 0 400 400">
-          <defs><path id="say-arc" d="M200 200 m-164 0 a164 164 0 1 1 328 0 a164 164 0 1 1 -328 0"/><radialGradient id="say-core"><stop offset="0" stop-color="#FF8A3D" stop-opacity=".55"/><stop offset=".55" stop-color="#C2410C" stop-opacity=".14"/><stop offset="1" stop-color="#C2410C" stop-opacity="0"/></radialGradient></defs>
-          <circle class="say-glow" cx="200" cy="200" r="130" fill="url(#say-core)"/>
-          <g class="say-spin"><g class="say-out"><text><textPath href="#say-arc" textLength="1020" lengthAdjust="spacing">BİTKİ ÖRTÜSÜ ✦ ORMANA UZAKLIK ✦ EĞİM ✦ SU KAYNAĞI ✦ İTFAİYE ERİŞİMİ ✦ RÜZGÂR ✦</textPath></text></g></g>
-          <g class="say-in"><circle class="say-tk" cx="200" cy="200" r="122"/><circle class="say-tk2" cx="200" cy="200" r="98"/><circle class="say-dot" cx="200" cy="78" r="5"/></g>
-          <g class="say-look"><path class="say-arrow" d="M200 62l9 17h-18z"/><path class="say-beam" d="M200 84v28"/></g>
-          <g class="say-fl"><g class="say-flame" transform="translate(164 160) scale(3)"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 2 1 2 0-3 0-5 1-7z"/></g></g>
-        </svg>
+    <section class="home-intro" aria-labelledby="intro-h">
+      <div class="home-intro-copy">
+        <span class="home-eyebrow">SAHADAN HARİTAYA</span>
+        <h2 id="intro-h">Küçük bir gözlem, ortak bir bilgiye dönüşür.</h2>
+        <p>Kuru ot birikimi, ormana çok yakın yapılar veya eksik yangın altyapısı. GeoGözcü, gönüllülerin yerinde gördüğü riskleri konumu ve fotoğrafıyla haritada toplar.</p>
+        <a class="text-link" href="#/proje">Yöntemimizi incele <span aria-hidden="true">↗</span></a>
       </div>
+      <figure class="home-intro-map">
+        <img src="media/harita-kapak.jpg?v=58" loading="lazy" width="1280" height="720" alt="GeoGözcü haritasında işaretlenmiş riskli noktalar">
+        <figcaption><span class="live-dot" aria-hidden="true"></span> Gaziemir'den gerçek gözlemler</figcaption>
+      </figure>
     </section>
 
     <section class="home-live" aria-labelledby="live-h">
@@ -278,13 +264,11 @@
       </figure>
     </section>
 
-    <div class="mq" aria-hidden="true"><div class="mq-track"><span>KURU OT BİRİKİMİ</span><i>✦</i><span>ORMAN–YERLEŞİM ARAYÜZÜ</span><i>✦</i><span>KONTROLSÜZ YAKIM</span><i>✦</i><span>HİDRANT EKSİKLİĞİ</span><i>✦</i><span>CAM ŞİŞE · MERCEK ETKİSİ</span><i>✦</i><span>SARKMIŞ ELEKTRİK HATTI</span><i>✦</i><span>TAHLİYE YOLU ENGELİ</span><i>✦</i></div></div>
-
     <section class="gd-wrap" id="rehber" aria-labelledby="gd-h">
       <header class="gd-head"><span class="mono-k">PROJE VİDEOSU</span><h2 id="gd-h">Bir kıvılcımdan önce.</h2><p>GeoGözcü'nün neden yapıldığını ve nasıl çalıştığını izle: sitenin gerçek kaydı, Türkçe anlatım ve altyazıyla.</p></header>
-      <video class="pv" controls preload="none" playsinline width="1920" height="1080" data-poster="media/proje-kapak.jpg?v=57" aria-describedby="hm-pv-not">
-        <source src="media/proje-480.mp4?v=57" type="video/mp4" media="(max-width: 700px)">
-        <source src="media/proje.mp4?v=57" type="video/mp4">
+      <video class="pv" controls preload="none" playsinline width="1920" height="1080" data-poster="media/proje-kapak.jpg?v=58" aria-describedby="hm-pv-not">
+        <source src="media/proje-480.mp4?v=58" type="video/mp4" media="(max-width: 700px)">
+        <source src="media/proje.mp4?v=58" type="video/mp4">
         Tarayıcın videoyu oynatamıyor. <a href="media/proje.mp4" download>Videoyu indir (MP4)</a>.
       </video>
       <p class="small muted pv-not" id="hm-pv-not">Görüntüler bu sitenin gerçek kaydıdır; anlatım sesi yapay zekâ ile üretilmiştir. <a href="#/proje">Harita videosu ve daha fazlası</a></p>
@@ -304,12 +288,12 @@
         <div class="home-row-head"><span class="home-eyebrow">02 / KAPSAM</span><h2>Neleri<br>haritalıyoruz?</h2></div>
         <div>
           <p>Ana odağımız <b>orman yangını riski</b>: kuru ot birikimi, ormana bitişik evler, kontrolsüz yakım, eksik hidrant. Ayrıca patlak boru gibi <b>acil arızalar</b>, sel, atık, altyapı ve yol hasarları.</p>
-          <div class="home-chips"><span data-css="--c:#B42318">Yangın riski</span><span data-css="--c:#E11D48">Acil arıza</span><span data-css="--c:#1D4ED8">Sel</span><span data-css="--c:#A16207">Atık</span><span data-css="--c:#6D28D9">Altyapı</span><span data-css="--c:#0F766E">Yol</span></div>
+          <div class="home-chips" id="home-categories" aria-label="Risk türüne göre haritayı aç"><a href="#/harita" data-home-cat="fire" data-css="--c:#B42318">Yangın riski <span aria-hidden="true">↗</span></a><a href="#/harita" data-home-cat="urgent" data-css="--c:#E11D48">Acil arıza <span aria-hidden="true">↗</span></a><a href="#/harita" data-home-cat="flood" data-css="--c:#1D4ED8">Sel <span aria-hidden="true">↗</span></a><a href="#/harita" data-home-cat="waste" data-css="--c:#A16207">Atık <span aria-hidden="true">↗</span></a><a href="#/harita" data-home-cat="infra" data-css="--c:#6D28D9">Altyapı <span aria-hidden="true">↗</span></a><a href="#/harita" data-home-cat="road" data-css="--c:#0F766E">Yol <span aria-hidden="true">↗</span></a></div>
         </div>
       </section>
       <section class="home-row">
         <div class="home-row-head"><span class="home-eyebrow">03 / TOPLULUK</span><h2>Birlikte takip.</h2></div>
-        <p>Haritadaki bir yerden geçtin mi? <b>Düzelmiş</b> ya da <b>Hâlâ var</b> de. Çoğunluk “düzelmiş” derse yöneticiler inceler. Her bildirim puan kazandırır; rozetler topla, lider tablosunda yüksel.</p>
+        <p>Haritadaki bir yerden geçtin mi? <b>Düzelmiş</b> ya da <b>Hâlâ var</b> diyerek gözlemi güncel tut. Bildirimler topluluk katkısıyla yeniden değerlendirilir.</p>
       </section>
       <section class="home-row home-row-safety">
         <div class="home-row-head"><span class="home-eyebrow">04 / GÜVENLİK</span><h2>Önce güvenlik.</h2></div>
@@ -350,7 +334,7 @@
       </div>
       <div class="near-bar" id="near-bar" hidden><span>Liste konumuna göre sıralandı</span><button type="button" class="linkish small" id="near-x">Normal sıraya dön</button></div>
       <div class="quest" id="quest" hidden>
-        <div class="quest-head"><b>🎯 İlk görevlerin</b><span id="quest-count">0 / 5</span><button type="button" id="quest-x" aria-label="Görevleri gizle">×</button></div>
+        <div class="quest-head"><b>İlk adımların</b><span id="quest-count">0 / 5</span><button type="button" id="quest-x" aria-label="Görevleri gizle">×</button></div>
         <i class="quest-prog"><em id="quest-bar"></em></i>
         <div class="quest-list" id="quest-list"></div>
       </div>      <div class="urgent-strip" id="urgent-strip" hidden>
@@ -644,26 +628,26 @@
   <!-- KAYIT / GİRİŞ -->
   <section id="view-auth" class="view auth" hidden>
     <div class="auth-side">
-      <div class="auth-film" aria-hidden="true"><video data-film muted loop playsinline preload="none" poster="media/hero-kapak.jpg?v=57" disablepictureinpicture><source src="media/hero.webm?v=57" type="video/webm"><source src="media/hero.mp4?v=57" type="video/mp4"></video><i></i></div>
+      <div class="auth-film" aria-hidden="true"><i></i></div>
       <div class="brand"><span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 2 1 2 0-3 0-5 1-7z"/></svg></span><span class="brand-name" data-appname>GeoGözcü</span></div>
       <div class="about">
         <span class="kicker reveal">Küresel sorun · Yerel çözüm</span>
         <p class="auth-title" data-split>Orman yangını başlamadan önce riski görelim.</p>
-        <p class="auth-sub reveal">Orman yangınları iklim değişikliğiyle büyüyen küresel bir sorun. Biz bu soruna mahallemizden, yerel bir çözüm üretiyoruz: yangın riski taşıyan alanları fotoğraflayıp haritaya ekliyor, risk puanıyla önceliklendiriyoruz. Patlak boru gibi acil arızalar ve yol hasarları da ayrı bölümlerde.</p>
+        <p class="auth-sub reveal">Gaziemir'de gördüğün riskli noktayı fotoğrafla ve haritada işaretle. Gözlemin, herkesin takip edebileceği bir kayda dönüşsün.</p>
 
         <div class="about-grid">
           <section class="about-card reveal">
             <span class="about-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>
             <h3>Neyi amaçlıyoruz?</h3>
-            <p>Küresel bir sorun olan orman yangınlarına yerel bir çözüm üretmek. İzmir'de, özellikle Gaziemir'de orman ile yerleşimin iç içe geçtiği bölgelerdeki kuru ot birikimi, kontrolsüz yakım ve yangın altyapısı eksikliği gibi riskleri yangın çıkmadan görünür kılıyoruz. Vatandaşın gözlemi; belediye, itfaiye ve afet ekiplerinin önceliklendirmesine yardımcı olacak düzenli bir veriye dönüşür.</p>
+            <p>Yangın çıkmadan önce görülebilen riskleri konumu ve fotoğrafıyla kaydetmek.</p>
           </section>
           <section class="about-card reveal">
             <span class="about-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg></span>
             <h3>Nasıl çalışır?</h3>
             <ol>
-              <li>Riskli noktayı güvenli bir yerden fotoğrafla.</li>
-              <li>Kısa anketi doldur; sistem risk puanını hesaplasın.</li>
-              <li>Bildirimin haritada yayına girsin, yöneticiler takip etsin.</li>
+              <li>Konumu işaretle ve güvenli mesafeden fotoğraf ekle.</li>
+              <li>Kısa soruları yanıtla.</li>
+              <li>Kaydını haritada takip et.</li>
             </ol>
           </section>
           <section class="about-card reveal">
@@ -704,7 +688,7 @@
           <label for="s-mail">E-posta</label>
           <input id="s-mail" type="email" autocomplete="email" required>
           <label for="s-pass">Şifre (en az 8 karakter)</label>
-          <div class="pass"><input id="s-pass" type="password" minlength="8" autocomplete="new-password" required><button type="button" class="eye" data-eye="s-pass" aria-label="Şifreyi göster">👁</button></div>
+          <div class="pass"><input id="s-pass" type="password" minlength="8" autocomplete="new-password" required><button type="button" class="eye" data-eye="s-pass" aria-label="Şifreyi göster">Göster</button></div>
           <div class="strength" id="s-strength" aria-live="polite"><i></i><span></span></div>
           <p class="msg" id="signup-msg" role="alert" hidden></p>
           <p class="consent small muted">Kayıt olarak <button type="button" class="inline-link" data-legal="kosullar">Kullanım koşullarını</button> ve <button type="button" class="inline-link" data-legal="gizlilik">Gizlilik Politikası</button>'nı kabul etmiş olursun. <button type="button" class="inline-link" data-legal="veri">Verilerini nasıl kullanıyoruz?</button></p>
@@ -712,7 +696,7 @@
         </form>
 
         <form id="form-verify" class="stack verify" hidden novalidate>
-          <div class="mail-art" aria-hidden="true"><span class="env">✉️</span><span class="ping"></span></div>
+          <div class="mail-art" aria-hidden="true"><span class="env">✉</span><span class="ping"></span></div>
           <h1 id="verify-title">Mail kutunu kontrol et</h1>
           <p class="verify-to" id="verify-to">Sana bir doğrulama e-postası gönderdik.</p>
           <ol class="verify-steps">
@@ -721,7 +705,7 @@
             <li><b>Bu sayfaya geri dön</b><span>Seni kendiliğinden içeri alacağız, bir şeye basmana gerek yok.</span></li>
           </ol>
           <p class="waiting small"><span class="spin" aria-hidden="true"></span><span id="waiting-text">Bağlantıya tıklamanı bekliyoruz…</span></p>
-          <a class="btn green big" id="open-mail" href="https://mail.google.com" target="_blank" rel="noopener">📬 Mail kutumu aç</a>
+          <a class="btn green big" id="open-mail" href="https://mail.google.com" target="_blank" rel="noopener">Mail kutumu aç</a>
           <button class="btn ghost" type="button" id="btn-check-now">Tıkladım, kontrol et</button>
           <p class="msg" id="verify-msg" role="alert" hidden></p>
           <div class="row-links">
@@ -741,7 +725,7 @@
           <label for="l-mail">E-posta</label>
           <input id="l-mail" type="email" autocomplete="email" required>
           <div class="row-between"><label for="l-pass">Şifre</label><button type="button" class="linkish small" id="btn-forgot2">Unuttum</button></div>
-          <div class="pass"><input id="l-pass" type="password" autocomplete="current-password" required><button type="button" class="eye" data-eye="l-pass" aria-label="Şifreyi göster">👁</button></div>
+          <div class="pass"><input id="l-pass" type="password" autocomplete="current-password" required><button type="button" class="eye" data-eye="l-pass" aria-label="Şifreyi göster">Göster</button></div>
           <p class="caps small" id="caps" hidden>Caps Lock açık</p>
           <label class="switch" title="Kendi cihazında aç. Ortak / okul bilgisayarında kapalı bırak; oturum tarayıcı kapanınca biter."><input type="checkbox" id="l-remember"><span></span>Beni hatırla</label>
           <p class="muted small remember-help">Kapalıysa tarayıcıyı kapattığında oturumun kapanır. Ortak bilgisayarlarda kapat.</p>
@@ -751,7 +735,7 @@
             <button type="button" class="linkish" id="btn-forgot">Şifremi unuttum</button>
             <button type="button" class="linkish" id="btn-maillogin" hidden>Şifresiz giriş</button>
           </div>
-          <p class="muted small center">Yöneticiler de buradan girer. Telefonda yönetici paneli üstteki 🛡️ düğmesinde.</p>
+          <p class="muted small center">Yöneticiler de buradan girer. Yönetici hesabıyla da buradan giriş yapılır.</p>
           <nav class="legal-links center" aria-label="Yasal metinler"><button type="button" data-legal="gizlilik">Gizlilik</button><button type="button" data-legal="veri">Verilerin</button><button type="button" data-legal="kosullar">Koşullar</button></nav>
         </form>
 
@@ -791,11 +775,11 @@
         <h1>Yeni şifre belirle</h1>
         <p class="muted small" id="rs-who"></p>
         <label for="rs-pass">Yeni şifre</label>
-        <div class="pass"><input id="rs-pass" type="password" minlength="8" maxlength="72" autocomplete="new-password" required aria-describedby="rs-rules"><button type="button" class="eye" data-eye="rs-pass" aria-label="Şifreyi göster">👁</button></div>
+        <div class="pass"><input id="rs-pass" type="password" minlength="8" maxlength="72" autocomplete="new-password" required aria-describedby="rs-rules"><button type="button" class="eye" data-eye="rs-pass" aria-label="Şifreyi göster">Göster</button></div>
         <div class="strength" id="rs-strength" aria-live="polite"><i></i><span></span></div>
         <p class="muted small" id="rs-rules">En az 8 karakter. Harf ve rakamı karıştır; başka sitede kullandığın bir şifreyi seçme.</p>
         <label for="rs-pass2">Yeni şifreyi tekrar yaz</label>
-        <div class="pass"><input id="rs-pass2" type="password" maxlength="72" autocomplete="new-password" required><button type="button" class="eye" data-eye="rs-pass2" aria-label="Şifreyi göster">👁</button></div>
+        <div class="pass"><input id="rs-pass2" type="password" maxlength="72" autocomplete="new-password" required><button type="button" class="eye" data-eye="rs-pass2" aria-label="Şifreyi göster">Göster</button></div>
         <p class="msg" id="reset-msg" role="alert" hidden></p>
         <button class="btn green big" type="submit" id="rs-save">Şifreyi kaydet</button>
       </form>
@@ -860,18 +844,18 @@
       <div class="pv-grid">
         <figure>
           <figcaption><b>Proje videosu</b><span>Sorun, yöntem, puanlama ve bulgular</span></figcaption>
-          <video class="pv" controls preload="none" playsinline width="1920" height="1080" data-poster="media/proje-kapak.jpg?v=57" aria-describedby="pv-not">
-            <source src="media/proje-480.mp4?v=57" type="video/mp4" media="(max-width: 700px)">
-            <source src="media/proje.mp4?v=57" type="video/mp4">
+          <video class="pv" controls preload="none" playsinline width="1920" height="1080" data-poster="media/proje-kapak.jpg?v=58" aria-describedby="pv-not">
+            <source src="media/proje-480.mp4?v=58" type="video/mp4" media="(max-width: 700px)">
+            <source src="media/proje.mp4?v=58" type="video/mp4">
             Tarayıcın videoyu oynatamıyor. <a href="media/proje.mp4" download>Videoyu indir (MP4)</a>.
           </video>
           <p class="small"><a href="media/proje.mp4" download="GeoGozcu-proje-videosu.mp4">MP4 indir</a> · <a href="media/proje.srt" download="GeoGozcu-proje-videosu.srt">Altyazı (SRT)</a></p>
         </figure>
         <figure id="pj-map-video">
           <figcaption><b>Harita videosu</b><span>Harita nasıl okunur, bildirim nasıl yapılır</span></figcaption>
-          <video class="pv" controls preload="none" playsinline width="1920" height="1080" data-poster="media/harita-kapak.jpg?v=57" aria-describedby="pv-not">
-            <source src="media/harita-480.mp4?v=57" type="video/mp4" media="(max-width: 700px)">
-            <source src="media/harita.mp4?v=57" type="video/mp4">
+          <video class="pv" controls preload="none" playsinline width="1920" height="1080" data-poster="media/harita-kapak.jpg?v=58" aria-describedby="pv-not">
+            <source src="media/harita-480.mp4?v=58" type="video/mp4" media="(max-width: 700px)">
+            <source src="media/harita.mp4?v=58" type="video/mp4">
             Tarayıcın videoyu oynatamıyor. <a href="media/harita.mp4" download>Videoyu indir (MP4)</a>.
           </video>
           <p class="small"><a href="media/harita.mp4" download="GeoGozcu-harita-videosu.mp4">MP4 indir</a> · <a href="media/harita.srt" download="GeoGozcu-harita-videosu.srt">Altyazı (SRT)</a></p>
@@ -1169,7 +1153,7 @@
           <h2>Güvenlik ve şifre</h2>
           <form id="form-setpass" class="inline-form" novalidate>
             <label for="set-pass">Yeni şifre</label>
-            <div class="pass"><input id="set-pass" type="password" minlength="8" autocomplete="new-password"><button type="button" class="eye" data-eye="set-pass" aria-label="Şifreyi göster">👁</button></div>
+            <div class="pass"><input id="set-pass" type="password" minlength="8" autocomplete="new-password"><button type="button" class="eye" data-eye="set-pass" aria-label="Şifreyi göster">Göster</button></div>
             <div class="strength" id="set-strength"><i></i><span></span></div>
             <label for="set-pass2">Yeni şifre (tekrar)</label>
             <input id="set-pass2" type="password" minlength="8" autocomplete="new-password">
@@ -1322,13 +1306,13 @@
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/markercluster.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="config.js?v=57"></script>
-<script src="sinirlar.js?v=57"></script>
-<script src="harita-araclari.js?v=57"></script>
-  <script src="app.js?v=57"></script>
+<script src="config.js?v=58"></script>
+<script src="sinirlar.js?v=58"></script>
+<script src="harita-araclari.js?v=58"></script>
+  <script src="app.js?v=58"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/SplitText.min.js"></script>
-<script src="sinema.js?v=57"></script>
+<script src="sinema.js?v=58"></script>
 </body>
 </html>
