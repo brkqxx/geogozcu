@@ -434,6 +434,7 @@
   const photosOf = (r) => (r.photo_paths && r.photo_paths.length ? r.photo_paths : (r.photo_path ? [r.photo_path] : []));
 
   let session = null, profile = null, approved = [];
+  let approvedLoaded = false, approvedLoadFailed = false;
   let adminReports = [], adminUsers = [];
   const filt = { cat: 'all', sub: 'all', hood: 'all', level: 'all', q: '', days: 0, open: false, view: false, near: null };
   const admin = { tab: 'overview', cat: 'all', sort: 'new', q: '', uq: '', uf: 'all' };
@@ -790,7 +791,7 @@
   let bboxMode = false, bboxTimer = null;
   const bboxCache = new Map();
   async function loadApproved() {
-    if (!sb) return;
+    if (!sb) { approvedLoadFailed = true; renderHomeStats(); return; }
     const { count } = await sb.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'approved');
     bboxMode = (count || 0) > BBOX_LIMIT;
     let data, error;
@@ -804,8 +805,10 @@
     } else {
       ({ data, error } = await withBusy(sb.from('reports').select(REPORT_COLS).eq('status', 'approved').order('created_at', { ascending: false })));
     }
-    if (error) { toast('Bildirimler yüklenemedi: ' + error.message); return; }
+    if (error) { approvedLoadFailed = true; renderHomeStats(); toast('Bildirimler yüklenemedi: ' + error.message); return; }
     approved = data;
+    approvedLoaded = true;
+    approvedLoadFailed = false;
     await Promise.all([loadVotes(), profile && profile.is_admin ? loadRealNames() : null]);
     fillHoodFilter();
     renderMap();
@@ -1021,6 +1024,12 @@
   // Ana sayfa göstergesi: açık orman yangını riski bildirimlerinin ortanca puanı
   function renderHomeStats() {
     if (!$('#hm-needle')) return;
+    if (!approvedLoaded) {
+      $('#hm-score').textContent = '–';
+      $('#hm-score-lbl').textContent = approvedLoadFailed ? 'Bildirimler yüklenemedi.' : 'Bildirimler yükleniyor…';
+      $('#hm-facts').textContent = approvedLoadFailed ? 'Haritayı açıp yeniden deneyebilirsin.' : 'Haritadaki güncel bildirimler yükleniyor…';
+      return;
+    }
     const open = approved.filter((r) => !r.resolved_at);
     const fire = open.filter((r) => catOf(r) === 'fire').map((r) => r.risk_score || 0).sort((a, b) => a - b);
     const med = fire.length ? fire[Math.floor(fire.length / 2)] : 0;
@@ -1143,8 +1152,9 @@
     $('#count').textContent = filt.near ? 'Konumuna en yakından uzağa sıralı' : list.length + (filt.view ? ' bildirim bu alanda' : ' bildirim gösteriliyor');
     if ($('#btn-list-n')) $('#btn-list-n').textContent = 'Liste · ' + list.length + ' bildirim';
     countTo($('#st-total'), list.length);
-    countTo($('#st-high'), list.filter((r) => (r.risk_score || 0) >= 67).length);
-    countTo($('#st-week'), list.filter((r) => Date.now() - new Date(r.created_at) < 7 * 864e5).length);
+    countTo($('#st-high'), new Set(list.map((r) => r.neighborhood).filter(Boolean)).size);
+    const scores = list.map((r) => r.risk_score || 0).sort((a, b) => a - b);
+    countTo($('#st-week'), scores.length ? scores[Math.floor(scores.length / 2)] : 0);
     updateFilterBadge();
     if (!list.length) {
       ul.innerHTML = '<li class="empty">' + (filt.view ? 'Haritanın bu bölümünde bildirim yok. Uzaklaş ya da haritayı kaydır.' : 'Bu filtrelerle eşleşen bildirim yok.') +
@@ -4327,18 +4337,9 @@
     });
     setTimeout(() => maybeShowInstall(false), 5000);
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      const hadController = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
         .then((reg) => { reg.update(); setInterval(() => reg.update(), 30 * 60000); })
         .catch((err) => console.warn('Servis çalışanı kurulamadı:', err.message));
-      // Yeni sürüm yüklenince sayfayı bir kez kendiliğinden yenile (eski kod kullanılmaya devam etmesin)
-      let reloaded = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!hadController || reloaded || AUTH_LINK) return;
-        reloaded = true;
-        if (!$('#form-rest') || $('#form-rest').hidden) location.reload(); // form dolduruluyorsa bozma
-        else toast('Yeni sürüm hazır. Bildirimini gönderdikten sonra sayfayı yenile.');
-      });
     }
     // ekran döndürülünce / boyut değişince arayüzü yeniden seç
     let rt; window.addEventListener('resize', () => {
@@ -4568,6 +4569,14 @@
       filt.cat = b.dataset.cat;
       $$('#f-cat .chip').forEach((x) => x.classList.toggle('on', x === b));
       fillSubFilter(); renderMap({ fit: true });
+    });
+    $('#home-categories').addEventListener('click', (e) => {
+      const link = e.target.closest('[data-home-cat]'); if (!link) return;
+      filt.cat = link.dataset.homeCat;
+      filt.sub = 'all';
+      $$('#f-cat .chip').forEach((x) => x.classList.toggle('on', x.dataset.cat === filt.cat));
+      fillSubFilter();
+      // Bağlantı haritaya geçer; harita görünür olunca mevcut filtre uygulanır.
     });
     fillSubFilter();
     $('#f-sub').addEventListener('change', (e) => { filt.sub = e.target.value; renderMap({ fit: true }); });

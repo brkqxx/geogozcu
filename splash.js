@@ -75,6 +75,10 @@
   if (r) r.addEventListener('click', function () { location.reload(); });
   setTimeout(function () {
     var s = document.getElementById('splash');
+    if (s && !s.classList.contains('out')) s.classList.add('waiting');
+  }, 700);
+  setTimeout(function () {
+    var s = document.getElementById('splash');
     if (s && !s.classList.contains('out')) {
       var f = document.getElementById('splash-fail'); if (f) f.hidden = false;
       var m = document.getElementById('splash-msg'); if (m) m.textContent = !window.L ? 'Harita kütüphanesi yüklenemedi.' : !window.supabase ? 'Sunucu bağlantısı kurulamadı.' : 'Açılış beklenenden uzun sürdü.';
