@@ -4,6 +4,15 @@ Canlı site: **https://geogozcu.pages.dev**
 
 ---
 
+## SÜRÜM 64 — "67 kid mode" sürprizi (3 Aralık 2026)
+- Giriş formunda e-posta yerine `6767`, şifre `6767` yazılınca 6,7 saniyelik "67 kid mode on" açılır: ekran ve düğmeler sallanır,
+  ortada dev "67" çıkar. Sunucuya istek gitmez, kimse giriş yapmaz; az hareket tercihinde yalnız yazı görünür.
+- Giriş sayfasında tekrar eden "yöneticiler de buradan girer" cümlesi sadeleşti.
+- **Akıcılık:** arka plan bulanıklaştırma (backdrop-filter) kaldırıldı (yüzeyler zaten opak); ana sayfanın kaydırma animasyonları
+  başka sayfadayken kapatılıyor. Yavaşlatılmış telefonda (4x işlemci) kaydırma: Liderler 22 → 90, Harita 22 → 80, Proje 15 → 38,
+  ana sayfa 22 → 50 kare/sn; Proje, Harita ve Liderler'de uzun donma kalmadı.
+- Depodan yerel geliştirme ayarı `.claude/` çıkarıldı (.gitignore'da).
+
 ## SÜRÜM 63 — QR afiş kampanyası, girişsiz bildirim/oy, yeni ana sayfa (2 Aralık 2026)
 - **Girişsiz (misafir) bildirim:** "Riskli alan bildir" artık giriş istemez. Misafir bildirimi `misafir-bildirim` sunucu fonksiyonuna gider
   (alan denetimi, yalnız JPEG, IP başına saatte 5 bildirim, ban kontrolü) ve **yönetici onayından sonra** yayına girer;
@@ -236,7 +245,7 @@ Dosyalar: `index.html`, `style.css`, `app.js`, `config.js`, `supabase.sql` (ilk 
 
 ## SÜRÜM 10 — bakım modu, yeni ban sistemi, şifre sıfırlama, telefonda tam ekran bildirim
 
-Veritabanı (`guncelleme11.sql`) ve `admin-user` sunucu fonksiyonu Claude tarafından doğrudan Supabase'e uygulandı.
+Veritabanı (`guncelleme11.sql`) ve `admin-user` sunucu fonksiyonu doğrudan Supabase'e uygulandı.
 
 - **Bakım modu:** Yönetici paneli → Genel bakış → “🛠️ Bakım modunu aç”. Açıkken yöneticiler dışında herkes “Site güncelleniyor” ekranını görür (en geç 30 sn içinde), bitince kendiliğinden açılır. Yöneticiler bakım ekranındaki “Yönetici girişi” ile girebilir. Güncelleme yüklemeden önce aç, bitince kapat.
 - **Ban:** Banlanan kişinin oturumu artık kapanmaz. “Tamam”a basınca sadece haritayı görür; bildirim, oy, profil, ayarlar, lider tablosu kilitli. Üstte “Hesabın kısıtlı” şeridi durur. Ban açıkken atılırsa / kaldırılırsa 30 sn içinde sayfa yenilemeden uygulanır. Cihaz ve IP arka planda yine kaydedilir ve uygulanır.
@@ -292,7 +301,7 @@ Veritabanı (`guncelleme11.sql`) ve `admin-user` sunucu fonksiyonu Claude taraf�
 
 ## SÜRÜM 4 — neler eklendi
 
-Veritabanı (`guncelleme4.sql`) ve yayın Claude tarafından doğrudan Supabase ve Netlify'a uygulandı.
+Veritabanı (`guncelleme4.sql`) ve yayın doğrudan Supabase ve Netlify'a uygulandı.
 
 - **Bağlantıyla giriş düzeldi.** Maildeki bağlantıya başka sekmede tıklayınca, kod ekranında bekleyen sekme kendiliğinden içeri girer. Süresi dolmuş bağlantı anlaşılır bir mesaj gösterir.
 - **Yükleme ekranı** ve sayfa üstünde ince yükleme çubuğu; listelerde iskelet yükleyici.

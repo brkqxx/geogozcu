@@ -353,6 +353,8 @@
 
   /* =================== ANA SAYFA GİRİŞİ =================== */
   let heroDone = false;
+  // ana sayfanın kaydırmaya bağlı animasyonları: başka sayfadayken kapalı (her kaydırmada boşuna hesaplanmasın)
+  const HOME_ST = [];
   function heroIntro() {
     const hero = $('#view-home .gx-hero'); if (!hero || heroDone) return;
     heroDone = true;
@@ -369,14 +371,15 @@
     if (!window.ScrollTrigger) return;
     // kaydırınca: film hafifçe yakınlaşır ve yukarı kayar, yazı solarak uzaklaşır (yalnız transform/opacity)
     const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: .6 };
-    g.to($('.gx-film', hero), { yPercent: 14, scale: 1.08, ease: 'none', scrollTrigger: st });
-    g.to($('.gx-in', hero), { y: -70, opacity: 0, ease: 'none', scrollTrigger: { ...st, end: '60% top' } });
+    const keep = (tw) => { if (tw && tw.scrollTrigger) HOME_ST.push(tw.scrollTrigger); return tw; };
+    keep(g.to($('.gx-film', hero), { yPercent: 14, scale: 1.08, ease: 'none', scrollTrigger: st }));
+    keep(g.to($('.gx-in', hero), { y: -70, opacity: 0, ease: 'none', scrollTrigger: { ...st, end: '60% top' } }));
     // ürün görüntüsü: eğik başlar, ekrana girdikçe düzleşir
     const shot = $('.gx-shot');
-    if (shot) g.fromTo(shot, { rotateX: 16, scale: .92, y: 40 }, { rotateX: 0, scale: 1, y: 0, ease: 'none',
-      scrollTrigger: { trigger: shot, start: 'top 98%', end: 'top 30%', scrub: .6 } });
+    if (shot) keep(g.fromTo(shot, { rotateX: 16, scale: .92, y: 40 }, { rotateX: 0, scale: 1, y: 0, ease: 'none',
+      scrollTrigger: { trigger: shot, start: 'top 98%', end: 'top 30%', scrub: .6 } }));
     const vid = $('.gx-video .pv');
-    if (vid) g.fromTo(vid, { scale: .94 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: vid, start: 'top 95%', end: 'top 40%', scrub: .6 } });
+    if (vid) keep(g.fromTo(vid, { scale: .94 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: vid, start: 'top 95%', end: 'top 40%', scrub: .6 } }));
   }
 
   /* =================== ANA SAYFA: SADE GİRİŞ =================== */
@@ -796,6 +799,7 @@
   /* =================== BAŞLAT =================== */
   function onRoute() {
     const r = root.dataset.route;
+    HOME_ST.forEach((t) => { if (r === 'ana') t.enable(); else t.disable(false); });
     $$('[data-guide]').forEach((h) => { if (h._guide && !h.closest('.view:not([hidden])')) h._guide.pause(); });
     heroChrome();
     films(); navIndicator();

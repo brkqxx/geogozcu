@@ -2464,8 +2464,23 @@
   };
   const waitText = (ms) => { const sn = Math.ceil(ms / 1000); return sn >= 60 ? Math.ceil(sn / 60) + ' dakika' : sn + ' saniye'; };
 
+  // Sürpriz: giriş formuna e-posta yerine 6767, şifre 6767 yazılırsa "67 kid mode" açılır: ekran ve her şey sallanır.
+  // Sunucuya hiçbir istek gitmez, kimse giriş yapmaz; birkaç saniye sonra kendiliğinden kapanır.
+  let kid67 = 0;
+  function kidMode() {
+    if (kid67) return;
+    const root = document.documentElement;
+    let tag = document.getElementById('gg-67');
+    if (!tag) { tag = document.createElement('div'); tag.id = 'gg-67'; tag.setAttribute('role', 'status'); tag.innerHTML = '<b>67</b><span lang="en">kid mode on</span>'; document.body.appendChild(tag); }
+    root.classList.add('gg-67');
+    if (navigator.vibrate) navigator.vibrate([67, 60, 67, 60, 670]);
+    kid67 = setTimeout(() => { root.classList.remove('gg-67'); kid67 = 0; }, 6700);
+  }
+  const is6767 = () => $('#l-mail').value.trim() === '6767' && $('#l-pass').value === '6767';
+
   async function onLogin(e) {
     e.preventDefault();
+    if (is6767()) { setMsg('#login-msg', ''); return kidMode(); }
     if (!sb) return setMsg('#login-msg', 'Site henüz Supabase’e bağlanmadı (config.js).');
     setMsg('#login-msg', '');
     const email = $('#l-mail').value.trim();
@@ -4736,6 +4751,7 @@
     document.addEventListener('pointerdown', ripple);
     $('#form-signup').addEventListener('submit', onSignup);
     $('#form-login').addEventListener('submit', onLogin);
+    $('#form-login').addEventListener('input', () => { if (is6767()) kidMode(); });
     $('#form-verify').addEventListener('submit', onVerify);
     $('#btn-resend').addEventListener('click', onResend);
     $('#btn-check-now').addEventListener('click', () => checkConfirmed(true));

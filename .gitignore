@@ -36,3 +36,6 @@ araclar/video/giris/s[0-9]/
 
 # wrangler yerel önbelleği
 .wrangler/
+
+# yerel geliştirme araç ayarları
+.claude/

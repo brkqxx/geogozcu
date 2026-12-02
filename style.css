@@ -3517,3 +3517,29 @@ html[data-mode][data-ui=desktop][data-route] .top.top .brand.brand{background:tr
 /* emoji yerine sade işaretler: yönetici menüsü simgeleri gizli, kategori düğmelerinde renk noktası */
 .admin-nav [data-tab] > i:first-child{display:none}
 .chip .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:1px}
+
+/* =================== 6767 sürprizi: "67 kid mode on" (giriş formu, 6.7 sn) =================== */
+#gg-67{position:fixed;inset:0;z-index:99999;display:none;place-content:center;justify-items:center;gap:6px;pointer-events:none;text-align:center}
+html.gg-67 #gg-67{display:grid;animation:gg67in .45s cubic-bezier(.34,1.56,.64,1) both}
+#gg-67 b{font:800 clamp(140px,30vw,320px)/.85 var(--serif);letter-spacing:-.05em;color:var(--fire);
+  text-shadow:0 6px 0 #12291F,0 18px 50px rgba(0,0,0,.35);animation:gg67pulse .67s ease-in-out infinite alternate}
+#gg-67 span{font:600 clamp(18px,3.4vw,34px)/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;
+  color:#F3EEDF;background:#12291F;padding:10px 18px;border-radius:999px;animation:gg67tilt .34s ease-in-out infinite alternate}
+html.gg-67,html.gg-67 body{overflow-x:hidden}
+html.gg-67 body>*:not(#gg-67):not(#toast){animation:gg67shake .67s cubic-bezier(.36,.07,.19,.97) infinite}
+html.gg-67 :is(.btn,.gx-btn,.chip,.card,.rcard,.auth-box,.stat,.lb-row,.tabbar a,.brand,h1,h2,img,input){animation:gg67wobble .45s ease-in-out infinite alternate}
+html.gg-67 :is(.btn,.chip,.card,input,h2):nth-child(2n){animation-duration:.38s;animation-direction:alternate-reverse}
+html.gg-67 :is(.btn,.chip,.card,input,h2):nth-child(3n){animation-duration:.52s}
+@keyframes gg67shake{0%,100%{translate:0 0;rotate:0deg}10%{translate:-14px 6px;rotate:-1.2deg}20%{translate:12px -8px;rotate:1deg}30%{translate:-16px -4px;rotate:-1.4deg}
+  40%{translate:14px 8px;rotate:1.2deg}50%{translate:-10px 4px;rotate:-.8deg}60%{translate:12px -6px;rotate:1deg}70%{translate:-8px 8px;rotate:-.6deg}80%{translate:8px -4px;rotate:.6deg}90%{translate:-4px 2px;rotate:-.3deg}}
+@keyframes gg67wobble{from{rotate:-4deg;scale:1}to{rotate:4deg;scale:1.06}}
+@keyframes gg67in{from{opacity:0;scale:.3;rotate:-20deg}to{opacity:1;scale:1;rotate:0deg}}
+@keyframes gg67pulse{from{scale:1;rotate:-6deg}to{scale:1.12;rotate:6deg}}
+@keyframes gg67tilt{from{rotate:-4deg}to{rotate:4deg}}
+@media (prefers-reduced-motion:reduce){html.gg-67 *{animation:none!important}html.gg-67 #gg-67{display:grid}}
+
+/* akıcılık: arka plan bulanıklaştırma (backdrop-filter) her kaydırmada arkadaki her şeyi yeniden çizdiriyordu;
+   yeni temada yüzeyler zaten opak. Yavaş telefonda Liderler sayfası 22 → 44 kare/sn. */
+body *:not(.modal):not(.modal-box):not(.lightbox){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.tabbar{background:var(--card)!important;border-top:1px solid var(--line)}
+.glass{background:var(--card)}
