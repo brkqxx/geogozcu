@@ -1,75 +1,84 @@
 1
-00:00:00,350 --> 00:00:07,296
+00:00:00,350 --> 00:00:06,528
 Orman yangınlarının çoğu, büyük bir alevle değil,
 gözden kaçan küçük bir riskle başlar.
 
 2
-00:00:07,336 --> 00:00:12,982
+00:00:06,568 --> 00:00:11,590
 Kuru bir ot yığını, ormana dayanan bir bahçe,
 kapanmış bir yangın yolu.
 
 3
-00:00:14,072 --> 00:00:21,725
+00:00:12,680 --> 00:00:19,132
 GeoGözcü, EGEV 100. Yıl Anadolu Lisesi öğrencilerinin
 geliştirdiği bir vatandaş bilimi projesi.
 
 4
-00:00:21,765 --> 00:00:27,208
+00:00:19,172 --> 00:00:23,760
 Amacımız çok açık: bu riskleri,
 yangın çıkmadan önce görünür kılmak.
 
 5
-00:00:28,298 --> 00:00:34,548
+00:00:24,850 --> 00:00:30,340
 Resmî haritalar bölgeyi gösterir,
 ama bir bahçenin kenarındaki ot yığınını göstermez.
 
 6
-00:00:34,588 --> 00:00:42,634
+00:00:30,380 --> 00:00:37,450
 Biz de şunu sorduk: gönüllülerin topladığı gözlemlerle,
 mahalle ölçeğinde bir risk haritası çıkarılabilir mi?
 
 7
-00:00:43,724 --> 00:00:51,523
+00:00:38,540 --> 00:00:44,938
 Yöntemimiz basit. Gönüllü, riskli alanı
 güvenli bir mesafeden fotoğraflıyor, konumu işaretliyor
 
 8
-00:00:51,563 --> 00:00:55,276
+00:00:44,978 --> 00:00:48,020
 ve herkes için aynı olan soruları yanıtlıyor.
 
 9
-00:00:56,366 --> 00:01:05,303
+00:00:49,110 --> 00:00:55,218
+Bunun için hesap açmak bile gerekmiyor.
+Sokaklara astığımız afişlerdeki QR kodu tarayan herkes,
+
+10
+00:00:55,258 --> 00:00:58,030
+telefonundan doğrudan bildirim yapabiliyor.
+
+11
+00:00:59,120 --> 00:01:06,797
 Bitki örtüsü, ormana uzaklık, eğim, su kaynağı ve itfaiye erişimi,
 0-100 arası bir risk puanına dönüşüyor.
 
-10
-00:01:05,343 --> 00:01:10,006
+12
+00:01:06,837 --> 00:01:10,840
 Böylece her gözlem, diğerleriyle karşılaştırılabiliyor.
 
-11
-00:01:11,096 --> 00:01:18,227
+13
+00:01:11,930 --> 00:01:17,789
 Haritadaki her bildirim, grafiklere anında yansıyor.
 Riskin hangi mahallelerde biriktiğini
 
-12
-00:01:18,267 --> 00:01:22,336
+14
+00:01:17,829 --> 00:01:21,170
 ve zamanla nasıl değiştiğini buradan görebiliyoruz.
 
-13
-00:01:23,426 --> 00:01:34,498
+15
+00:01:22,260 --> 00:01:31,900
 Veriler açık. Excel, CSV ya da GeoJSON olarak indirilebiliyor
 ve Türkiye’nin coğrafi bilgi sistemleriyle birlikte kullanılabiliyor.
 
-14
-00:01:35,588 --> 00:01:42,732
+16
+00:01:32,990 --> 00:01:38,013
 Kaynak kodu da herkese açık.
 Başka okullar aynı sistemi kendi ilçesi için kurabilir.
 
-15
-00:01:42,772 --> 00:01:49,396
+17
+00:01:38,053 --> 00:01:42,710
 Kodlamayı öğrenmek isteyen öğrenciler için
 adım adım bir rehber de hazırladık.
 
-16
-00:01:50,486 --> 00:01:57,190
+18
+00:01:43,800 --> 00:01:48,640
 Riski, yangın çıkmadan önce, birlikte haritalıyoruz.

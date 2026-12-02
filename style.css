@@ -1046,8 +1046,11 @@ tr.banned td{opacity:.7}
 .glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
   border:1px solid var(--glass-b);box-shadow:var(--glass-sh)}
 .top{background:var(--glass);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border-bottom-color:var(--glass-b)}
-body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%),
-  radial-gradient(900px 500px at 110% 10%,color-mix(in srgb,var(--fire) 9%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+/* Arka plan ışıkları sabit bir katmanda: "background-attachment:fixed" her kaydırmada tüm sayfayı yeniden boyatıp takılma yapıyordu */
+body{background:var(--bg)}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 60%),
+  radial-gradient(900px 500px at 110% 10%,color-mix(in srgb,var(--fire) 9%,transparent),transparent 60%)}
 .card,.stat,.rcard,.lb-row,.mini-stats div{border:1px solid var(--glass-b)}
 .menu,.modal-box,.ban-box,.success-box{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 /* 60 FPS: yalnızca transform/opacity animasyonu, GPU katmanı */
@@ -3276,3 +3279,241 @@ html[data-route=ana]:not(.top-solid) .top .nav{box-shadow:none!important}
 .home-chips a{border-radius:999px;padding-inline:18px}
 .home-final .btn,#view-report .btn.big,.auth-box .btn{border-radius:999px}
 @media(prefers-reduced-motion:reduce){.hx .hero-film video{animation:none!important}}
+
+/* =================== SÜRÜM 63: misafir bildirimi, QR afiş, GitHub (sitenin kendi renkleriyle) =================== */
+/* misafir notu (bildir formu) */
+.guest-note{display:grid;gap:4px;margin:14px 0;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--accent) 10%,var(--card));
+  border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line))}
+.guest-note b{font-size:15px}
+.guest-note span{color:var(--muted);font-size:14px;line-height:1.5}
+.guest-note[hidden]{display:none}
+
+/* QR afiş bölümü */
+.qr-wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.qr-card{margin:0;background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow)}
+.qr-card img{display:block;width:min(240px,60vw);height:auto}
+.qr-card figcaption{margin-top:8px;text-align:center;font:500 12.5px/1.3 'JetBrains Mono',monospace;color:#14201B;letter-spacing:.06em}
+.qr-copy{display:grid;gap:12px}
+.qr-list{margin:0;padding-left:18px;display:grid;gap:6px;color:var(--muted)}
+@media (max-width:720px){.qr-wrap{grid-template-columns:1fr;justify-items:center}.qr-copy{justify-items:start}}
+
+/* GitHub kartı */
+.gh-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start;padding:clamp(20px,4vw,32px);border-radius:20px;
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.gh-card .gh-mark{color:var(--ink)}
+.gh-card h3{margin:6px 0 8px;font-size:clamp(22px,2.6vw,28px);line-height:1.15}
+.gh-card p{color:var(--muted);max-width:60ch}
+@media (max-width:560px){.gh-card{grid-template-columns:1fr}}
+
+/* açık kaynak / topluluk bandı (Proje ve Liderler sayfaları) */
+.oss-band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding:18px 22px;border-radius:18px;
+  background:color-mix(in srgb,var(--accent) 9%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))}
+.oss-copy{display:grid;gap:4px;max-width:62ch}
+.oss-copy b{font-size:17px}
+.oss-copy span{color:var(--muted);font-size:14.5px;line-height:1.5}
+.oss-band .btn{display:inline-flex;align-items:center;gap:8px}
+.oss-band .btn[hidden]{display:none}
+.foot-oss a{color:inherit;font-weight:600}
+
+/* =====================================================================================
+   SÜRÜM 63 · TEMA: tek renk ailesi (sıcak kağıt, orman yeşilleri, tek kor turuncusu)
+   Bütün sayfalar (harita, proje, liderler, bildir, giriş, ayarlar, yönetici) bu değişkenleri kullanır.
+   ===================================================================================== */
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/Fraunces-var-latin-ext.woff2) format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+20A0-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/Fraunces-var-latin.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --bg:#F4F2EB;--card:#FFFDF8;--field:#FFFFFF;--ink:#17251E;--muted:#5D6A62;--line:#E4E0D4;--line-2:#CFCABC;
+  --fire:#C8501E;--fire-d:#A63F16;--ember-hi:#F08A52;
+  --forest:#1F4D3A;--forest-d:#12291F;--sage:#9CCBB3;--ochre:#D9A441;
+  --cream:#F3EEDF;--pine:#163A2B;--teal:#9CCBB3;--teal-ink:#2C6B4F;--night:#12291F;--pill-ink:#F3EEDF;
+  --pri-bg:var(--forest-d);--pri-ink:#F3EEDF;--pri-hover:#1B3A2C;--focus:#2C6B4F;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --shadow:0 1px 2px rgba(23,37,30,.06),0 8px 24px -12px rgba(23,37,30,.18);
+  --glass:var(--card);--glass-b:var(--line);--glass-sh:var(--shadow);
+}
+:root:not([data-accent]),[data-accent=forest]{--accent:#1F4D3A;--accent-d:#163A2B}
+[data-mode=dark]{
+  --bg:#0D1712;--card:#131F19;--field:#0F1A14;--ink:#ECEAE2;--muted:#A2AEA6;--line:rgba(236,234,226,.09);--line-2:rgba(236,234,226,.18);
+  --fire:#E0672F;--fire-d:#C8501E;--forest:#2F6A51;--teal:#9CCBB3;--focus:#9CCBB3;
+  --pri-bg:#F3EEDF;--pri-ink:#12291F;--pri-hover:#FFFFFF;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.6);
+}
+[data-mode=dark][data-accent=forest],[data-mode=dark]:not([data-accent]){--accent:#2F6A51;--accent-d:#245842}
+body{background:var(--bg)}
+body::before{display:none}
+
+/* başlıklar: ölçülü serif (her sayfada) */
+.view h1:not(.hx-title),.page>h1,.page>header h1,.page .page-head h1,.view h2{font-family:var(--serif);font-optical-sizing:auto;letter-spacing:-.02em}
+.view.page h1:not(.hx-title),.page>h1,.page>header h1{font-weight:560;line-height:1.04}
+.view h2{font-weight:560}
+.view h3{letter-spacing:-.005em}
+
+/* üst çubuk: her sayfada aynı, opak, sabit yükseklik (geçişte zıplamaz) */
+html[data-route][data-ui] .top{position:sticky;top:0;left:auto;right:auto;background:color-mix(in srgb,var(--bg) 94%,transparent)!important;
+  border-bottom:1px solid var(--line)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;transition:none}
+html[data-route][data-ui] .top .brand.brand{color:var(--ink);background:transparent;border-color:transparent}
+html[data-mode][data-ui=desktop][data-route] .top.top .nav.nav{background:transparent;border:0;box-shadow:none!important;gap:4px;padding:0}
+html[data-mode][data-ui=desktop][data-route] .top.top .nav.nav a:not(.btn),html[data-mode][data-ui=desktop][data-route] .top.top .nav.nav .linkish{
+  color:var(--muted);padding:8px 12px;border-radius:999px;transition:color .15s,background-color .15s}
+html[data-mode][data-ui=desktop][data-route] .top.top .nav.nav a:not(.btn):hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+html[data-mode][data-ui=desktop][data-route] .top.top .nav.nav a.active{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+html[data-mode][data-ui=desktop][data-route] .top.top .nav.nav .icon-btn{background:transparent;border-color:var(--line);color:var(--ink)}
+html[data-mode][data-ui=desktop][data-route] .top.top .nav.nav .btn.fire{background:var(--fire);border-color:var(--fire);color:#fff;margin-left:8px;padding:0 18px}
+html[data-mode][data-ui=desktop][data-route] .top.top .nav.nav .btn.fire::after{display:none}
+html[data-mode][data-ui=desktop][data-route] .top.top .nav.nav .btn.fire:hover{background:var(--fire-d);border-color:var(--fire-d)}
+.nav-ind{display:none!important}
+html[data-route][data-ui=mobile] .top .nav a:not(.btn),html[data-route][data-ui=mobile] .top .linkish{color:var(--ink)}
+html[data-route][data-ui=mobile] .top .icon-btn{background:transparent;border-color:var(--line);color:var(--ink)}
+#topbar{height:2px}
+#topbar i{background:var(--fire)}
+
+/* düğmeler ve vurgular: tek turuncu, tek yeşil */
+.btn.fire{background:var(--fire);border-color:var(--fire);color:#fff}
+.btn.fire:hover{background:var(--fire-d);border-color:var(--fire-d)}
+[data-mode=dark] .btn.ghost{color:var(--ink);border-color:var(--line-2)}
+[data-mode=dark] .btn.ghost:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+[data-mode=dark] .tabbar a.active{color:var(--teal)}
+.mono-k,.kicker{color:var(--teal-ink)}
+[data-mode=dark] .mono-k,[data-mode=dark] .kicker{color:var(--teal)}
+:focus-visible{outline-color:var(--focus)}
+
+/* =================== ANA SAYFA =================== */
+#view-home.gx{max-width:none;width:100%;padding:0;margin:0;gap:0;display:block;background:var(--bg)}
+html[data-route=ana] .foot{border-top:0}
+.gx-eyebrow{display:block;font:500 12px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-ink)}
+[data-mode=dark] .gx-eyebrow{color:var(--teal)}
+.gx-head{display:grid;gap:14px;max-width:760px}
+.gx-head h2,.gx-final h2{margin:0;font-family:var(--serif);font-weight:560;font-size:clamp(34px,4.4vw,60px);line-height:1.04;letter-spacing:-.025em;color:var(--ink)}
+.gx-head p{margin:0;color:var(--muted);font-size:clamp(16px,1.35vw,18px);line-height:1.65;max-width:60ch}
+.gx-act{display:flex;flex-wrap:wrap;gap:12px}
+.gx-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:999px;background:var(--fire);color:#fff;
+  font:600 15.5px/1 'Poppins',system-ui,sans-serif;text-decoration:none;border:1px solid var(--fire);transition:background-color .2s,border-color .2s,transform .2s}
+.gx-btn:hover{background:var(--fire-d);border-color:var(--fire-d);transform:translateY(-1px)}
+.gx-btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-2)}
+.gx-btn.ghost:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.gx-btn:focus-visible,.gx-list a:focus-visible,.gx-kicker:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+
+/* giriş */
+.gx-hero{position:relative;min-height:min(920px,calc(100dvh - var(--top)));display:grid;align-content:end;overflow:hidden;background:#0B1712;color:#F3EEDF;isolation:isolate}
+.gx-film{position:absolute;inset:0;z-index:-2;overflow:hidden}
+.gx-film video{width:100%;height:100%;object-fit:cover;transform-origin:50% 60%;will-change:transform}
+.gx-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,23,18,.35) 0%,rgba(11,23,18,.15) 35%,rgba(11,23,18,.78) 78%,#0B1712 100%),
+  linear-gradient(90deg,rgba(11,23,18,.7) 0%,rgba(11,23,18,0) 60%)}
+.gx-hero .hero-note{position:absolute;top:18px;right:24px;left:auto;bottom:auto;font:500 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,238,223,.6)}
+.gx-in{width:min(1200px,100% - 48px);margin:0 auto;padding:clamp(96px,14vh,160px) 0 clamp(28px,4vh,44px);display:grid;gap:22px;justify-items:start}
+.gx-kicker{font:500 12px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,238,223,.75);text-decoration:none;
+  padding-bottom:6px;border-bottom:1px solid rgba(243,238,223,.25)}
+.gx-kicker:hover{color:#fff}
+#view-home .gx-title{margin:0;font-family:var(--serif);font-weight:560;font-size:clamp(48px,7.4vw,116px);line-height:.98;letter-spacing:-.035em;color:#F3EEDF;max-width:14ch}
+.gx-ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.gx-ln>span{display:inline-block}
+.gx-title em{font-style:italic;font-weight:480;color:var(--ember-hi)}
+.gx-lede{margin:0;max-width:46ch;font-size:clamp(16.5px,1.45vw,19px);line-height:1.6;color:rgba(243,238,223,.82)}
+.gx-hero .gx-btn.ghost{color:#F3EEDF;border-color:rgba(243,238,223,.35)}
+.gx-hero .gx-btn.ghost:hover{background:rgba(243,238,223,.1)}
+.gx-stats{width:min(1200px,100% - 48px);margin:0 auto;padding:22px 0 30px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(243,238,223,.16)}
+.gx-stats div{display:grid;gap:4px;padding-right:20px}
+.gx-stats div+div{padding-left:24px;border-left:1px solid rgba(243,238,223,.12)}
+.gx-stats dt{font:500 11.5px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,238,223,.6)}
+.gx-stats dd{margin:0;font:560 clamp(32px,3.6vw,52px)/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#F3EEDF}
+.gx-down{position:absolute;right:max(24px,calc((100% - 1200px) / 2));bottom:34px;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;
+  border:1px solid rgba(243,238,223,.3);background:transparent;color:#F3EEDF;cursor:pointer;transition:background-color .2s}
+.gx-down:hover{background:rgba(243,238,223,.1)}
+.gx-down svg{width:12px;height:8px;fill:none;stroke:currentColor;stroke-width:1.6}
+
+/* gövde */
+.gx-body>section{width:min(1200px,100% - 48px);margin:0 auto;padding:clamp(72px,10vw,128px) 0;border-top:1px solid var(--line)}
+.gx-body>section:first-child{border-top:0}
+
+/* ürün görüntüsü */
+.gx-shot-wrap{position:relative;margin-top:clamp(36px,5vw,64px);perspective:1600px}
+.gx-shot{margin:0;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 40px 80px -40px rgba(18,41,31,.45),var(--shadow);
+  transform-origin:50% 0;will-change:transform}
+.gx-shot-bar{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,var(--card))}
+.gx-shot-bar i{width:10px;height:10px;border-radius:50%;background:var(--line-2)}
+.gx-shot-bar span{margin-left:12px;font:500 12px/1 'JetBrains Mono',monospace;color:var(--muted)}
+.gx-shot img{display:block;width:100%;height:auto}
+.gx-dial.home-dial{position:absolute;right:clamp(12px,3vw,40px);bottom:clamp(-40px,-3vw,-20px);width:min(300px,42vw);margin:0;padding:18px 18px 14px;border-radius:18px;
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.gx-product .home-facts{color:var(--ink);font-weight:500}
+
+/* adımlar */
+.gx-steps{list-style:none;margin:clamp(36px,5vw,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.gx-steps li{display:grid;gap:10px;align-content:start;padding:4px 28px 0 0}
+.gx-steps li+li{padding-left:28px;border-left:1px solid var(--line)}
+.gx-steps .n{font:560 15px/1 var(--serif);color:var(--fire)}
+.gx-steps b{font:560 clamp(22px,2vw,26px)/1.15 var(--serif);letter-spacing:-.015em}
+.gx-steps p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.6}
+
+/* QR */
+.gx-qr{display:grid;grid-template-columns:minmax(0,1.2fr) auto;gap:clamp(32px,6vw,96px);align-items:center}
+.gx-qr-copy{display:grid;gap:16px;justify-items:start}
+.gx-qr-copy h2{margin:0;font-family:var(--serif);font-weight:560;font-size:clamp(32px,3.8vw,52px);line-height:1.05;letter-spacing:-.025em}
+.gx-qr-copy p{margin:0;color:var(--muted);font-size:17px;line-height:1.65;max-width:54ch}
+.gx-qr-card{margin:0;padding:18px 18px 12px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);text-align:center}
+.gx-qr-card img{display:block;width:220px;height:220px}
+.gx-qr-card figcaption{margin-top:10px;font:500 12px/1 'JetBrains Mono',monospace;color:#5D6A62}
+
+/* video */
+.gx-video.gd-wrap{max-width:none;background:none;border:0;border-top:1px solid var(--line);border-radius:0}
+.gx-video .pv{display:block;width:100%;height:auto;margin-top:clamp(32px,4vw,48px);border-radius:16px;background:#000;box-shadow:0 40px 80px -40px rgba(18,41,31,.45)}
+.gx-video .pv-not{margin-top:14px}
+
+/* kapsam listesi */
+.gx-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;margin-top:clamp(32px,4vw,48px)}
+.gx-list a{display:flex;align-items:center;gap:14px;padding:18px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;
+  font:500 clamp(17px,1.5vw,20px)/1.2 'Poppins',sans-serif;transition:padding-left .25s,color .2s}
+.gx-list a i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.gx-list a span{margin-left:auto;color:var(--muted);transition:transform .25s,color .2s}
+.gx-list a:hover{padding-left:12px}
+.gx-list a:hover span{transform:translateX(4px);color:var(--fire)}
+.gx-safe{margin:clamp(32px,4vw,48px) 0 0;padding:16px 20px;border-left:3px solid var(--fire);background:color-mix(in srgb,var(--fire) 7%,var(--card));border-radius:0 12px 12px 0;color:var(--ink);font-size:15.5px;line-height:1.6}
+.gx-safe a{color:var(--fire-d);font-weight:700}
+
+/* son çağrı */
+.gx-body>.gx-final{width:100%;max-width:none;border-top:0;background:#0B1712;color:#F3EEDF;text-align:center;display:grid;justify-items:center;gap:18px;
+  padding:clamp(88px,12vw,160px) 24px}
+.gx-final h2{color:#F3EEDF;font-size:clamp(44px,7vw,104px)}
+.gx-final p{margin:0;max-width:58ch;color:rgba(243,238,223,.75);font-size:17px;line-height:1.6}
+.gx-final p a{color:#F3EEDF}
+.gx-final .gx-act{justify-content:center}
+.gx-final .gx-btn.ghost{color:#F3EEDF;border-color:rgba(243,238,223,.3)}
+
+@media (max-width:900px){
+  .gx-steps{grid-template-columns:1fr;gap:28px}
+  .gx-steps li,.gx-steps li+li{padding:0;border-left:0}
+  .gx-steps li+li{padding-top:28px;border-top:1px solid var(--line)}
+  .gx-qr{grid-template-columns:1fr}
+  .gx-list{grid-template-columns:1fr}
+  .gx-dial.home-dial{position:relative;right:auto;bottom:auto;margin:20px 0 0 auto;width:min(320px,100%)}
+}
+@media (max-width:600px){
+  .gx-stats div+div{padding-left:14px}
+  .gx-stats dd{font-size:30px}
+  .gx-act .gx-btn{flex:1 1 auto}
+  .gx-down{display:none}
+  .gx-qr-card{justify-self:center}
+}
+[data-ui=mobile] .gx-hero{min-height:calc(100dvh - var(--top) - var(--tabbar,64px))}
+[data-ui=mobile] #view-home.gx{padding-bottom:calc(var(--tabbar,64px) + 8px)}
+@media (prefers-reduced-motion:reduce){.gx-film video{transform:none!important}}
+
+/* misafir notu, QR ve GitHub kartları tema renkleriyle */
+.oss-band,.guest-note{background:color-mix(in srgb,var(--forest) 7%,var(--card));border-color:color-mix(in srgb,var(--forest) 22%,var(--line))}
+.gh-card h3{font-family:var(--serif);font-weight:560}
+
+/* tema ayrıntıları: opak çubuk, tek turuncu, sade etiketler, giriş sayfası başlığı */
+html[data-route][data-ui] .top{background:var(--bg)!important}
+html[data-mode][data-ui=desktop][data-route] .top.top .brand.brand{background:transparent;border-color:transparent;box-shadow:none}
+.tabbar .fab{background:var(--fire);box-shadow:0 8px 20px -8px color-mix(in srgb,var(--fire) 70%,transparent)}
+.kicker,.kicker.dark{background:none;border:0;padding:0;border-radius:0;font:500 12px/1.2 'JetBrains Mono',ui-monospace,monospace!important;letter-spacing:.14em;color:var(--teal-ink)}
+[data-mode=dark] .kicker,[data-mode=dark] .kicker.dark{color:var(--teal)}
+.about .kicker,[data-mode] .about .kicker{color:var(--teal)}
+.btn.fire,.oss-band .btn.fire{box-shadow:none}
+.auth-title{font-family:var(--serif)!important;font-weight:560!important;letter-spacing:-.025em!important}
+@media (max-width:600px){.gx-kicker{font-size:10.5px;letter-spacing:.08em}}
+/* emoji yerine sade işaretler: yönetici menüsü simgeleri gizli, kategori düğmelerinde renk noktası */
+.admin-nav [data-tab] > i:first-child{display:none}
+.chip .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:1px}

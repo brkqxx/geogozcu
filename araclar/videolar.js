@@ -1,10 +1,12 @@
 // GeoGözcü videoları: Proje videosu ve Harita videosu (1920×1080, Türkçe erkek sesi, altyazı, filigran)
-//   node araclar/videolar.js ses                → anlatımı üretir (tr-TR-AhmetNeural, gerekir: pip install edge-tts)
+// Sürüm 63'ten beri anlatım ElevenLabs'te "Ömer – Calm, Natural and Young" sesiyle (eleven_v4) üretilir; her sahnenin
+// `say` metni ayrı bir ses dosyası olarak video/v2/<video>/<id>.mp3'e konur. (Yedek: edge-tts ile `ses` komutu hâlâ çalışır.)
+//   node araclar/videolar.js ses                → yedek anlatım (tr-TR-AhmetNeural, gerekir: pip install edge-tts)
 //   node araclar/videolar.js kayit [proje|harita] → sahneleri yerel siteden kaydeder (önce: node araclar/sunucu.js 8000)
 //   node araclar/videolar.js birlestir          → FFmpeg ile video + ses + altyazı + filigran; media/ içine kopyalar
 //   node araclar/videolar.js tur                → sitedeki tanıtım turunun seslerini aynı sesle yeniler (media/tur/)
 // Metni değiştirmek için aşağıdaki sahnelerde `say` (okunan) ve `sub` (altyazı) alanlarını düzenleyin.
-// Marka adı okunuşu doğru olsun diye `say` içinde "Jeogözcü", altyazıda "GeoGözcü" yazar.
+// Marka adı okunuşu doğru olsun diye `say` içinde "Geo Gözcü", altyazıda "GeoGözcü" yazar.
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -18,14 +20,16 @@ const LEAD = 0.35, TAIL = 0.7, XF = 0.4;
 
 const VIDEOS = {
   proje: [
-    { id: 'p1', say: 'Orman yangınlarının çoğu, büyük bir alevle değil, gözden kaçan küçük bir riskle başlar. Kuru bir ot yığını, ormana dayanan bir bahçe, kapanmış bir yangın yolu.',
+    { id: 'p1', say: 'Orman yangınlarının çoğu, büyük bir alevle değil, gözden kaçan küçük bir riskle başlar. Kuru bir ot yığını… ormana dayanan bir bahçe… kapanmış bir yangın yolu.',
       sub: ['Orman yangınlarının çoğu, büyük bir alevle değil,', 'gözden kaçan küçük bir riskle başlar.', 'Kuru bir ot yığını, ormana dayanan bir bahçe,', 'kapanmış bir yangın yolu.'] },
-    { id: 'p2', say: 'Jeogözcü, Egev Yüzüncü Yıl Anadolu Lisesi öğrencilerinin geliştirdiği bir vatandaş bilimi projesi. Amacımız çok açık: bu riskleri, yangın çıkmadan önce görünür kılmak.',
+    { id: 'p2', say: 'Geo Gözcü, Egev Yüzüncü Yıl Anadolu Lisesi öğrencilerinin geliştirdiği bir vatandaş bilimi projesi. Amacımız çok açık: bu riskleri, yangın çıkmadan önce görünür kılmak.',
       sub: ['GeoGözcü, EGEV 100. Yıl Anadolu Lisesi öğrencilerinin', 'geliştirdiği bir vatandaş bilimi projesi.', 'Amacımız çok açık: bu riskleri,', 'yangın çıkmadan önce görünür kılmak.'] },
     { id: 'p3', say: 'Resmî haritalar bölgeyi gösterir, ama bir bahçenin kenarındaki ot yığınını göstermez. Biz de şunu sorduk: gönüllülerin topladığı gözlemlerle, mahalle ölçeğinde bir risk haritası çıkarılabilir mi?',
       sub: ['Resmî haritalar bölgeyi gösterir,', 'ama bir bahçenin kenarındaki ot yığınını göstermez.', 'Biz de şunu sorduk: gönüllülerin topladığı gözlemlerle,', 'mahalle ölçeğinde bir risk haritası çıkarılabilir mi?'] },
     { id: 'p4', say: 'Yöntemimiz basit. Gönüllü, riskli alanı güvenli bir mesafeden fotoğraflıyor, konumu işaretliyor ve herkes için aynı olan soruları yanıtlıyor.',
       sub: ['Yöntemimiz basit. Gönüllü, riskli alanı', 'güvenli bir mesafeden fotoğraflıyor, konumu işaretliyor', 've herkes için aynı olan soruları yanıtlıyor.'] },
+    { id: 'pq', say: 'Bunun için hesap açmak bile gerekmiyor. Sokaklara astığımız afişlerdeki QR kodu tarayan herkes, telefonundan doğrudan bildirim yapabiliyor.',
+      sub: ['Bunun için hesap açmak bile gerekmiyor.', 'Sokaklara astığımız afişlerdeki QR kodu tarayan herkes,', 'telefonundan doğrudan bildirim yapabiliyor.'] },
     { id: 'p5', say: 'Bitki örtüsü, ormana uzaklık, eğim, su kaynağı ve itfaiye erişimi, sıfırdan yüze bir risk puanına dönüşüyor. Böylece her gözlem, diğerleriyle karşılaştırılabiliyor.',
       sub: ['Bitki örtüsü, ormana uzaklık, eğim, su kaynağı ve itfaiye erişimi,', '0-100 arası bir risk puanına dönüşüyor.', 'Böylece her gözlem, diğerleriyle karşılaştırılabiliyor.'] },
     { id: 'p6', say: 'Haritadaki her bildirim, grafiklere anında yansıyor. Riskin hangi mahallelerde biriktiğini ve zamanla nasıl değiştiğini buradan görebiliyoruz.',
@@ -34,16 +38,16 @@ const VIDEOS = {
       sub: ['Veriler açık. Excel, CSV ya da GeoJSON olarak indirilebiliyor', 've Türkiye’nin coğrafi bilgi sistemleriyle birlikte kullanılabiliyor.'] },
     { id: 'p8', say: 'Kaynak kodu da herkese açık. Başka okullar aynı sistemi kendi ilçesi için kurabilir. Kodlamayı öğrenmek isteyen öğrenciler için, adım adım bir rehber de hazırladık.',
       sub: ['Kaynak kodu da herkese açık.', 'Başka okullar aynı sistemi kendi ilçesi için kurabilir.', 'Kodlamayı öğrenmek isteyen öğrenciler için', 'adım adım bir rehber de hazırladık.'] },
-    { id: 'p9', card: 'proje', say: 'Jeogözcü. Riski, yangın çıkmadan önce, birlikte haritalıyoruz.',
+    { id: 'p9', card: 'proje', say: 'Geo Gözcü. Riski, yangın çıkmadan önce, birlikte haritalıyoruz.',
       sub: ['Riski, yangın çıkmadan önce, birlikte haritalıyoruz.'] },
   ],
   harita: [
-    { id: 'h1', say: 'Jeogözcü haritasına hoş geldin. Buradaki her nokta, bir gönüllünün sahada fotoğrafladığı bir risk. Kümeler, riskin hangi mahallelerde biriktiğini gösteriyor.',
+    { id: 'h1', say: 'Geo Gözcü haritasına hoş geldin. Buradaki her nokta, bir gönüllünün sahada fotoğrafladığı bir risk. Kümeler, riskin hangi mahallelerde biriktiğini gösteriyor.',
       sub: ['GeoGözcü haritasına hoş geldin.', 'Buradaki her nokta, bir gönüllünün sahada fotoğrafladığı bir risk.', 'Kümeler, riskin hangi mahallelerde biriktiğini gösteriyor.'] },
     { id: 'h2', say: 'Renkler, risk türünü anlatır. Orman yangını riski kırmızıyla işaretlenir. Risk türleri anahtarından diğerlerine de bakabilirsin.',
       sub: ['Renkler, risk türünü anlatır.', 'Orman yangını riski kırmızıyla işaretlenir.', 'Risk türleri anahtarından diğerlerine de bakabilirsin.'] },
-    { id: 'h3', say: 'Bir noktaya dokununca, fotoğrafını ve sıfırdan yüze risk puanını görürsün. Oradan geçenler, sorunun düzelip düzelmediğini de oylar.',
-      sub: ['Bir noktaya dokununca, fotoğrafını', 've 0-100 arası risk puanını görürsün.', 'Oradan geçenler, sorunun düzelip düzelmediğini de oylar.'] },
+    { id: 'h3', say: 'Bir noktaya dokununca, fotoğrafını ve sıfırdan yüze risk puanını görürsün. Oradan geçenler, giriş yapmadan bile, sorunun düzelip düzelmediğini oylayabilir.',
+      sub: ['Bir noktaya dokununca, fotoğrafını', 've 0-100 arası risk puanını görürsün.', 'Oradan geçenler, giriş yapmadan bile,', 'sorunun düzelip düzelmediğini oylayabilir.'] },
     { id: 'h4', say: 'Listede bütün bildirimler durur. İstersen yalnızca bir risk türünü seçebilir, bir kayda dokunup haritada yerine gidebilirsin.',
       sub: ['Listede bütün bildirimler durur.', 'İstersen yalnızca bir risk türünü seçebilir,', 'bir kayda dokunup haritada yerine gidebilirsin.'] },
     { id: 'h5', say: 'Ölçüm araçlarıyla iki nokta arasındaki mesafeyi, bir alanın büyüklüğünü ve koordinatları kolayca öğrenebilirsin.',
@@ -70,13 +74,13 @@ function ses() {
 }
 // Sitedeki turun altyazıları sinema.js içinde; burada yalnız okunuş düzeltilmiş hâlleri var
 const TUR = {
-  1: 'Jeogözcü’ye hoş geldin. Burası, Gaziemir’in dijital yangın gözcüsü.',
+  1: 'Geo Gözcü’ye hoş geldin. Burası, Gaziemir’in dijital yangın gözcüsü.',
   2: 'Haritada, gönüllülerin sahada fotoğrafladığı yangın risklerini görüyorsun.',
   7: 'Her renk bir risk türünü gösterir. Orman yangını riski kırmızıdır. Pin ne kadar koyuysa, risk puanı o kadar yüksektir.',
   3: 'Kümeler, riskin hangi mahallelerde biriktiğini gösterir. Yaklaştıkça gözlemler tek tek açılır.',
   4: 'Her gözlemin sıfırdan yüze bir risk puanı var. Oradan geçenler, sorunun düzelip düzelmediğini oylar.',
   8: 'Bildirim listesinde tüm kayıtları süzebilir, yakınındaki riskleri tek dokunuşla bulabilirsin.',
-  9: 'Bir risk gördüğünde, Riskli Alan Bildir düğmesine dokun. Fotoğrafını ekle, konumunu işaretle, birkaç soruyu yanıtla.',
+  9: 'Bir risk gördüğünde, Riskli Alan Bildir düğmesine dokun. Fotoğrafını ekle, konumunu işaretle, birkaç soruyu yanıtla. Hesap açman bile gerekmez.',
   5: 'Katkı veren gönüllüler, liderlik tablosunda yer alır.',
   10: 'Proje sayfasında yöntemi, canlı bulguları ve indirilebilir veri setini bulursun.',
   11: 'Profilini buradan düzenleyebilir, bu turu dilediğin zaman yeniden izleyebilirsin.',
@@ -110,8 +114,8 @@ const CARD = {
   proje: `<div class="t">GeoGözcü</div><div class="s">yangını, çıkmadan önce görmek için</div><div class="k">EGEV 100. Yıl Anadolu Lisesi · TÜBİTAK Projesi</div><div class="u">geogozcu.pages.dev</div>`,
   acil: `<div class="n">112</div><div class="s">Yanan bir yer görürsen bildirim yapma, hemen ara.</div><div class="k">GeoGözcü · EGEV 100. Yıl Anadolu Lisesi</div><div class="u">geogozcu.pages.dev</div>`,
 };
-const CARD_CSS = `<link rel="stylesheet" href="/fonts/fonts.css"><style>*{margin:0;box-sizing:border-box}html,body{width:1920px;height:1080px;background:radial-gradient(70% 70% at 50% 42%,#14281f,#050b0a 75%);color:#F5FAF6;font-family:Poppins,'Segoe UI',sans-serif;display:grid;place-items:center;text-align:center}
-.logo svg{width:112px;height:112px;display:block;margin:0 auto 34px}.t{font-weight:300;font-size:140px;letter-spacing:-5px;line-height:1}.n{font-weight:500;font-size:230px;letter-spacing:-6px;line-height:1;color:#FF8A3D}.s{font-weight:300;font-size:40px;opacity:.86;margin-top:22px}.k{font:600 25px 'Instrument Sans','Segoe UI',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#88DECC;margin-top:52px}.u{font:500 26px 'Instrument Sans','Segoe UI',sans-serif;margin-top:14px;color:rgba(236,241,239,.62)}
+const CARD_CSS = `<link rel="stylesheet" href="/fonts/fonts.css"><style>@font-face{font-family:Fraunces;font-weight:100 900;src:url(/fonts/Fraunces-var-latin.woff2) format('woff2')}@font-face{font-family:Fraunces;font-weight:100 900;src:url(/fonts/Fraunces-var-latin-ext.woff2) format('woff2');unicode-range:U+0100-02FF}*{margin:0;box-sizing:border-box}html,body{width:1920px;height:1080px;background:radial-gradient(70% 70% at 50% 42%,#16301f,#0B1712 75%);color:#F3EEDF;font-family:Poppins,'Segoe UI',sans-serif;display:grid;place-items:center;text-align:center}
+.logo svg{width:112px;height:112px;display:block;margin:0 auto 34px}.t{font-family:Fraunces,Georgia,serif;font-weight:560;font-size:150px;letter-spacing:-4px;line-height:1}.n{font-family:Fraunces,Georgia,serif;font-weight:560;font-size:240px;letter-spacing:-6px;line-height:1;color:#F08A52}.s{font-weight:300;font-size:40px;opacity:.86;margin-top:22px}.k{font:600 25px 'Instrument Sans','Segoe UI',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#9CCBB3;margin-top:52px}.u{font:500 26px 'Instrument Sans','Segoe UI',sans-serif;margin-top:14px;color:rgba(236,241,239,.62)}
 .wm{display:inline-flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:999px;background:rgba(3,8,11,.62);color:#fff;text-align:left}.wm svg{width:46px;height:46px}.wm b{display:block;font:600 22px Poppins,'Segoe UI',sans-serif;line-height:1.1}.wm span{font:500 15px 'Instrument Sans','Segoe UI',sans-serif;opacity:.86}</style>`;
 
 async function kartlar() {
@@ -183,22 +187,29 @@ async function kayitProje() {
   const { sleep, glide, scroll, jump, yOf } = tools(page);
   const S = Object.fromEntries(timeline('proje').map((s) => [s.id, s]));
 
-  await page.goto(SITE + '#/ana'); await sleep(5500);
-  await page.mouse.move(1200, 240);
-  const heroH = await page.evaluate(() => document.querySelector('.home-hero').offsetHeight);
+  // Ana sayfa: p1 tam ekran giriş filmi ve başlık, p2 canlı harita görüntüsü (kaydırınca düzleşir)
+  await page.goto(SITE + '#/ana'); await sleep(5200);
+  await page.mouse.move(1150, 260);
+  const heroH = await page.evaluate(() => document.querySelector('.gx-hero').offsetHeight);
   await rec(page, 'proje', S.p1, async (at, L) => {
-    await glide(520, 520, 70); await at(L * 0.34);
-    await Promise.all([scroll(heroH * 0.9, L * 0.55), glide(1060, 450, 90)]);
+    await glide(420, 560, 70); await at(L * 0.5);
+    await Promise.all([scroll(heroH * 0.6, L * 0.45), glide(1000, 420, 90)]);
   });
-  await jump('.hm-say', 60); await page.mouse.move(500, 300);
-  const y2 = await yOf('.hm-say', -40);
+  const yProd = await yOf('.gx-product', 30), yShot = await yOf('.gx-shot', 90);
   await rec(page, 'proje', S.p2, async (at, L) => {
-    const r = await page.evaluate(() => { const b = document.querySelector('.say-ring').getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width, height: b.height }; }); console.log('daire', JSON.stringify(r));
-    const cx = r.x + r.width / 2, cy = r.y + r.height / 2;
-    const orbit = async () => { for (let a = 180; a < 900; a += 7) { await page.mouse.move(cx + Math.cos(a * Math.PI / 180) * 260, cy + Math.sin(a * Math.PI / 180) * 210); await sleep(28); } };
-    await Promise.all([orbit(), scroll(y2 + 120, L * 0.8)]);
+    await Promise.all([scroll(yProd, 1400), glide(700, 300, 50)]);
+    await at(L * 0.35); await Promise.all([scroll(yShot, L * 0.5), glide(1050, 520, 80)]);
   });
   await page.goto(SITE + '#/proje'); await sleep(3500);
+  // ısınma: grafikler ve görseller bir kez çizilsin, ilk sahne takılmasın
+  for (let y = 0; y < 12000; y += 700) { await page.evaluate((yy) => window.scrollTo(0, yy), y); await sleep(160); }
+  await page.evaluate(() => window.scrollTo(0, 0)); await sleep(1500);
+  // QR afiş (girişsiz bildirim) sahnesi: proje sayfasındaki QR bölümü
+  await jump('#pj-qr', 100); await page.mouse.move(900, 460);
+  await rec(page, 'proje', S.pq, async (at, L) => {
+    const b = await page.locator('.qr-card').boundingBox(); if (b) await glide(b.x + b.width / 2, b.y + b.height / 2, 60);
+    await at(L * 0.55); const c = await page.locator('#pj-qr .btn.fire').boundingBox(); if (c) await glide(c.x + c.width / 2, c.y + c.height / 2, 50);
+  });
   for (const [id, sel, by] of [['p3', '#pj-problem', 120], ['p4', '#pj-method', 240], ['p5', '#pj-score', 260], ['p6', '#pj-results', 420], ['p7', '#pj-data', 520], ['p8', '#pj-learn', 420]]) {
     await jump(sel); await page.mouse.move(950, 520);
     const y0 = await page.evaluate(() => scrollY);

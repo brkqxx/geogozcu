@@ -12,6 +12,8 @@ window.CONFIG = {
   TEAM: [],          // ör. ["Ad Soyad (11-A)", "Ad Soyad (11-B)"]
   ADVISOR: "",       // ör. "Danışman öğretmen: Ad Soyad"
   YEAR: "2026",
+  // Discord sunucunuzun davet bağlantısı (ör. "https://discord.gg/xxxx"). Boş bırakılırsa Discord düğmeleri hiç görünmez.
+  DISCORD_URL: "",
   SUPABASE_URL: "https://ogrkwkefbhofmxeukuhe.supabase.co",
   SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ncmt3a2VmYmhvZm14ZXVrdWhlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA5NTY3OTUsImV4cCI6MjEwNjUzMjc5NX0.D3hff7-QrjO_cbqknTIlrKCZE8k_s_PcUxJUByndm5E",
 };

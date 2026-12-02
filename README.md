@@ -4,6 +4,46 @@ Canlı site: **https://geogozcu.pages.dev**
 
 ---
 
+## SÜRÜM 63 — QR afiş kampanyası, girişsiz bildirim/oy, yeni ana sayfa (2 Aralık 2026)
+- **Girişsiz (misafir) bildirim:** "Riskli alan bildir" artık giriş istemez. Misafir bildirimi `misafir-bildirim` sunucu fonksiyonuna gider
+  (alan denetimi, yalnız JPEG, IP başına saatte 5 bildirim, ban kontrolü) ve **yönetici onayından sonra** yayına girer;
+  panelde "Misafir bildirimi (QR afiş)" sebebiyle "İncelenecek"e düşer. Misafir bildirimleri lider tablosuna girmez.
+- **Girişsiz oy:** "Düzelmiş / Hâlâ var" oyu misafirler için `guest_vote` ile (cihaz başına bir oy, IP başına 10 dakikada 30).
+  Oy sayıları ve "düzelmiş olabilir" uyarısı üyelerin ve misafirlerin oylarını birlikte sayar. Veritabanı: `guncelleme18.sql`.
+- **QR afiş:** `https://geogozcu.pages.dev/?qr=afis` doğrudan bildirim formunu açar. `afis.html` yazdırılabilir A4 afiş;
+  QR kodu `media/qr-bildir.svg` / `.png` (araclar'daki `qrcode` paketiyle üretildi). Proje sayfasında "QR afiş kampanyası" bölümü.
+- **GitHub:** Proje sayfasının sonunda "Projeyi indir · GitHub" (depo, ZIP indirme, sürüm geçmişi).
+- **Açık kaynak ve topluluk:** Proje sayfasının başında "Unutma: her şey açık kaynak." bandı (GitHub), Liderler sayfasında
+  "Puan için değil, mahallen için." bandı, alt bilgide GitHub bağlantısı. Discord düğmeleri `config.js` içindeki `DISCORD_URL`
+  doldurulunca görünür (boşken gizli).
+- **Yeni tasarım, bütün sitede tek renk ailesi:** sıcak kağıt zemin (#F4F2EB), orman yeşilleri, tek vurgu rengi kor turuncusu (#C8501E);
+  başlıklar Fraunces serif (yerel yazı tipi). Tema `style.css` sonundaki "TEMA" katmanında; harita, proje, liderler, bildir, giriş,
+  ayarlar ve yönetici paneli aynı değişkenleri kullanır, koyu tema dahil. Üst çubuk her sayfada aynı ve opak (geçişte zıplamaz).
+- **Ana sayfa yeniden:** tam ekran film girişi, maskeden yükselen başlık, canlı sayılar (veritabanından), gerçek harita ekran görüntüsü
+  (`media/harita-ekran.jpg`, kaydırdıkça düzleşir), 3 adım, QR afiş bölümü, risk türleri listesi, son çağrı. Animasyonlar kaydırmaya bağlı
+  (yalnız transform/opacity); az hareket ve hafif modda kapalı. Çıkartma/eğik kart/emoji gibi süsler kaldırıldı.
+- Yönetici menüsündeki ve liderler kategori düğmelerindeki emojiler yerine sade renk noktaları.
+- **Hata düzeltmeleri:**
+  - Sayfalar arasında her geçişte bütün giriş animasyonları baştan oynuyordu; artık her sayfa oturumda bir kez.
+  - Proje sayfasında içindekiler bağlantısıyla/hızlı kaydırınca bölümler görünmez kalıyordu (ScrollTrigger konumu eskiyordu);
+    IntersectionObserver'a geçildi.
+  - Üstteki ince yükleme çizgisi her sayfa geçişinde yanıp sönüyordu; artık yalnız yükleme 600 ms'yi aşarsa görünür.
+  - `body` arka planındaki `background-attachment:fixed` her kaydırmada sayfayı yeniden boyatıyordu; sabit katmana taşındı.
+- **Videolar ve sesler:** Proje ve harita videoları yeni tasarımla yeniden kaydedildi; anlatım ElevenLabs "Ömer – Calm, Natural and Young"
+  sesiyle (eleven_v4), marka adı "Geo Gözcü" diye okunur. Proje videosuna QR/girişsiz bildirim sahnesi eklendi. Sitedeki sesli
+  tanıtım turunun 11 sesi (`media/tur/`) de aynı sesle yenilendi. Kayıttan önce sayfa bir kez kaydırılıp ısıtılıyor (ilk sahne takılmasın).
+- **Araçlar:** `araclar/package.json` artık `playwright-core` ve `qrcode` içerir
+  (eskiden kayıtlı olmayan `playwright-core` her `npm install`'da siliniyordu).
+
+## SÜRÜM 57–62 — sade arayüz ve ana sayfa denemeleri (30 Kasım 2026, ChatGPT Codex ile)
+Codex bu sürümleri GitHub'a gönderdi ama README'ye not düşmemişti; özet:
+- Ana sayfa başlığı "Riski yangından önce gör.", düğme "Canlı haritayı keşfet"; kor parçacıkları, dönen ölçüt halkası ve kayan şerit
+  kaldırılıp "Sahadan haritaya" bölümü eklendi (sürüm 63'te ana sayfa yeniden tasarlandı).
+- Kategori etiketleri haritayı o kategoriye süzerek açar. Emojiler yerine çizgi simgeler (ayarlar menüsü), "Göster" yazılı şifre düğmesi.
+- Harita şeridi: "mahalle sayısı / ortanca puan". Ana sayfa göstergesi yüklenirken/hata olunca bunu yazar.
+- Açılış ekranının tekrar tekrar gelmesi düzeltildi. Service worker: CSS/JS önce ağdan (eski kopyada takılmasın); yeni sürümde
+  sayfanın kendiliğinden yenilenmesi kaldırıldı.
+
 ## SÜRÜM 55–56 — sokak görünümü (10 Kasım 2026)
 - **Sokak görünümü:** her bildirimde, konuma en yakın Google Street View fotoğrafını açan bağlantı (yeni sekme / Google Haritalar uygulaması). Anahtar gerekmez: Google'ın resmî "Maps URLs" biçimi. Görüntünün tarihi Google'a bağlıdır.
 - v55'te denenen site içi 3B arazi görünümü v56'da kaldırıldı (istenen sokak seviyesi görüntüydü; kütüphanesi de silindi).

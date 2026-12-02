@@ -195,9 +195,14 @@
 
   /* =================== YÜKLEME GÖSTERGELERİ =================== */
   let busyCount = 0;
+  // Üstteki ince yükleme çizgisi yalnız yükleme 600 ms'den uzun sürerse görünür.
+  // (Eskiden her sayfa geçişinde bir an yanıp sönüyor, üst çubuk "bozuluyor" gibi duruyordu.)
+  let busyTimer = 0;
   function busy(on) {
     busyCount = Math.max(0, busyCount + (on ? 1 : -1));
-    document.getElementById('topbar').classList.toggle('on', busyCount > 0);
+    const bar = document.getElementById('topbar');
+    if (busyCount > 0) { if (!busyTimer && !bar.classList.contains('on')) busyTimer = setTimeout(() => { busyTimer = 0; if (busyCount > 0) bar.classList.add('on'); }, 600); }
+    else { clearTimeout(busyTimer); busyTimer = 0; bar.classList.remove('on'); }
   }
   async function withBusy(p) { busy(true); try { return await p; } finally { busy(false); } }
 
@@ -239,8 +244,13 @@
     items.forEach((el, i) => { el.style.setProperty('--ri', i % 6); revealObs.observe(el); });
   }
   // Görünüme her girişte başlık animasyonunu yeniden oynat
+  // Giriş animasyonu her sayfada YALNIZ İLK ziyarette oynar; sayfalar arasında gidip gelince her şey
+  // yeniden "girmiyor" (eskiden her geçişte başlıklar ve kartlar tekrar animasyonla açılıyordu, yorucuydu).
+  const playedViews = new Set();
   function replayView(view) {
     if (!view) return;
+    if (playedViews.has(view.id)) { watchReveal(view); return; }
+    playedViews.add(view.id);
     $$('[data-split]', view).forEach((el) => { el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); });
     watchReveal(view);
   }
@@ -400,6 +410,12 @@
   const RECOVERY_LINK = /type=recovery/.test(location.hash);
   // Şifre sıfırlama e-postası ?sifre=1 adresine döner: başarılı ya da hatalı her durumda doğru sayfa açılır
   const RESET_LINK = /[?&]sifre=1/.test(location.search);
+  // QR afiş: https://geogozcu.pages.dev/?qr=afis → doğrudan bildirim formu açılır (giriş gerekmez)
+  const QR_TAG = (location.search.match(/[?&]qr=([A-Za-z0-9_-]{1,40})/) || [])[1];
+  if (QR_TAG) {
+    try { sessionStorage.setItem('gg-kampanya', QR_TAG); } catch (_) { /* gizli sekme */ }
+    history.replaceState(null, '', location.pathname + '#/bildir');
+  }
   // Sayfa yenilense de "şifre yenileme" ekranı kaybolmasın diye sekmeye özel işaret (jeton saklanmaz; 1 saat geçerli)
   const RESET_KEY = 'gg-sifre-yenile', RESET_TTL = 60 * 60e3;
   const resetMark = (on) => { try { if (on) sessionStorage.setItem(RESET_KEY, String(Date.now())); else sessionStorage.removeItem(RESET_KEY); } catch (_) { /* gizli sekme */ } };
@@ -741,10 +757,21 @@
 
   /* =================== "SORUN ÇÖZÜLDÜ MÜ?" OYLAMASI =================== */
   let votes = {}; // report_id → { fixed, still, my_vote }
+  // misafir oyu: cihaza özel rastgele kimlik (gizli sekmede sekme boyunca) ve bu cihazda verilen oylar
+  const GUEST_ID = /^[A-Za-z0-9-]{16,64}$/.test(DEVICE_ID) ? DEVICE_ID
+    : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  function guestVotes(rid, val) {
+    let g = {};
+    try { g = JSON.parse(localStorage.getItem('gg-misafir-oy') || '{}') || {}; } catch (_) { /* yok */ }
+    if (rid) { if (val) g[rid] = val; else delete g[rid]; try { localStorage.setItem('gg-misafir-oy', JSON.stringify(g)); } catch (_) { /* gizli sekme */ } }
+    return g;
+  }
   async function loadVotes() {
     if (!sb) return;
     const { data } = await sb.rpc('vote_counts');
     votes = {}; (data || []).forEach((v) => { votes[v.report_id] = v; });
+    // misafirin kendi oyları sunucuda kimliksiz tutulur; hangi düğmenin seçili olduğu bu cihazda hatırlanır
+    if (!session) { const g = guestVotes(); Object.keys(g).forEach((id) => { if (votes[id]) votes[id].my_vote = g[id]; }); }
   }
   function voteHtml(r) {
     if (r.resolved_at) return '<p class="vote-done small">✅ Bu sorun ' + esc(timeAgo(r.resolved_at)) + ' çözüldü olarak işaretlendi.</p>';
@@ -764,16 +791,18 @@
   }
   async function onVote(btn) {
     const box = btn.closest('[data-rid]'), rid = box.dataset.rid, val = Number(btn.dataset.vote);
-    if (!session) { toast('Oy vermek için giriş yap.'); nextHash = '#/harita'; location.hash = '#/giris'; return; }
-    if (banned) return toast('⛔ Hesabın kısıtlı olduğu için oy veremezsin.');
+    if (session && banned) return toast('⛔ Hesabın kısıtlı olduğu için oy veremezsin.');
     const cur = (votes[rid] || {}).my_vote;
     btn.disabled = true;
-    // aynı düğmeye tekrar basınca oy geri alınır
-    const res = cur === val
-      ? await sb.from('report_votes').delete().eq('report_id', rid).eq('user_id', session.user.id)
-      : await sb.from('report_votes').upsert({ report_id: rid, user_id: session.user.id, vote: val }, { onConflict: 'report_id,user_id' });
+    // aynı düğmeye tekrar basınca oy geri alınır. Girişsiz ziyaretçi misafir olarak oy verir (cihaz başına bir oy).
+    const res = !session
+      ? await sb.rpc('guest_vote', { p_report: rid, p_device: GUEST_ID, p_vote: cur === val ? 0 : val })
+      : cur === val
+        ? await sb.from('report_votes').delete().eq('report_id', rid).eq('user_id', session.user.id)
+        : await sb.from('report_votes').upsert({ report_id: rid, user_id: session.user.id, vote: val }, { onConflict: 'report_id,user_id' });
     btn.disabled = false;
     if (res.error) return toast('Oy kaydedilemedi: ' + res.error.message);
+    if (!session) guestVotes(rid, cur === val ? null : val);
     await loadVotes();
     // yönetici uyarısı (fix_flagged_at) değişmiş olabilir
     const { data: fresh } = await sb.from('reports').select('fix_flagged_at').eq('id', rid).maybeSingle();
@@ -1043,6 +1072,8 @@
     $('#hm-score-lbl').textContent = fire.length
       ? levelText[level(med)] + ' risk. Haritadaki ' + fire.length + ' orman yangını bildiriminin ortanca puanı.'
       : 'Henüz orman yangını bildirimi yok. İlkini sen yap.';
+    // büyük sayaçlar (yeni ana sayfa): gerçek veriden, yukarı sayarak
+    if ($('#hm-n-reports')) { countTo($('#hm-n-reports'), open.length, 1100); countTo($('#hm-n-hoods'), hoods, 1100); countTo($('#hm-n-people'), people, 1100); }
     $('#hm-facts').textContent = open.length
       ? people + ' gönüllü, ' + hoods + ' mahallede ' + open.length + ' riskli noktayı haritaya ekledi.'
       : 'Harita yeni. İlk bildirimi yapan sen ol.';
@@ -1502,6 +1533,16 @@
     return { blob: file, type: file.type, ext: file.type.split('/')[1].replace('jpeg', 'jpg') };
   }
 
+  // Blob -> base64 (misafir gönderimi JSON ile gider)
+  const toB64 = (blob) => new Promise((ok, bad) => {
+    const fr = new FileReader();
+    fr.onload = () => ok(String(fr.result).split(',')[1]);
+    fr.onerror = () => bad(fr.error);
+    fr.readAsDataURL(blob);
+  });
+  // QR afişten gelindiyse kampanya adı (ör. ?qr=afis) sekme boyunca hatırlanır
+  const campaign = () => { try { return sessionStorage.getItem('gg-kampanya') || null; } catch (_) { return null; } };
+
   /* =================== FORM: GÖNDER =================== */
   // Gönderim sırasında beklenmeyen bir hata olursa buton sessizce takılı kalmasın, ekranda görünsün
   async function onReport(e) {
@@ -1553,7 +1594,48 @@
 
     const btn = $('#btn-send'); btn.disabled = true; btn.textContent = 'Gönderiliyor…';
     const uploaded = [];
+    const riskScore = scoreOf(d).score, sentCat = formCat;
+    // üye ve misafir gönderiminde ortak alanlar
+    const row = {
+      observer_name: name,
+      observed_at: new Date(dt).toISOString(),
+      lat: picked.lat, lng: picked.lng,
+      district: place.district || null,
+      neighborhood: hood || place.hood || null,
+      address: $('#r-addr').value.trim() || null,
+      category: formCat,
+      subcategory: d.sub,
+      categories: derivedCats(d),
+      vegetation: d.veg, edge_distance: d.dist, slope: d.slope, water_source: d.water,
+      flood_drain: d.drain, waste_type: d.wtype, waste_amount: d.wamount,
+      road_size: d.rsize, road_depth: d.rdepth, road_position: d.rpos, road_traffic: d.rtraffic,
+      urgent_flow: d.uflow, urgent_since: d.usince,
+      structures: simple ? null : d.struct, risks: d.checks, access_score: simple ? null : Number(d.acc),
+      risk_score: riskScore,
+      notes: $('#r-notes').value.trim() || null,
+    };
     try {
+      let finalStatus, finalReason;
+      if (!session) {
+        // MİSAFİR: fotoğraflar küçültülüp sunucu fonksiyonuna gönderilir; bildirim yönetici onayından sonra yayına girer
+        let done = 0;
+        btn.textContent = 'Fotoğraf hazırlanıyor 0/' + shots.length + '…';
+        const photos = await Promise.all(shots.map(async (s) => {
+          const img = await compress(s.file);
+          if (img.type !== 'image/jpeg') throw new Error('Fotoğraf hazırlanamadı, başka bir fotoğraf dene.');
+          const out = { full: await toB64(img.blob), thumb: img.thumb ? await toB64(img.thumb) : null };
+          btn.textContent = 'Fotoğraf hazırlanıyor ' + (++done) + '/' + shots.length + '…';
+          return out;
+        }));
+        btn.textContent = 'Gönderiliyor…';
+        const { data: res, error: fe } = await sb.functions.invoke('misafir-bildirim', { body: { ...row, photos, campaign: campaign() } });
+        if (fe) {
+          let m = fe.message;
+          try { const j = await fe.context.json(); if (j && j.error) m = j.error; } catch (_) { /* gövde yok */ }
+          throw new Error(m);
+        }
+        finalStatus = res.status; finalReason = res.flag_reason;
+      } else {
       // fotoğraflar tek tek sırayla değil, aynı anda yüklenir (N+1 bekleme yok); sıra korunur
       let done = 0;
       btn.textContent = 'Fotoğraf yükleniyor 0/' + shots.length + '…';
@@ -1572,34 +1654,19 @@
         return path;
       }));
       btn.textContent = 'Kaydediliyor…';
-      const riskScore = scoreOf(d).score, sentCat = formCat;
       const ins = await sb.from('reports').insert({
+        ...row,
         username: profile ? profile.username : null,
-        observer_name: name,
-        observed_at: new Date(dt).toISOString(),
-        lat: picked.lat, lng: picked.lng,
-        district: place.district || null,
-        neighborhood: hood || place.hood || null,
         status: status,
         flag_reason: flag,
-        address: $('#r-addr').value.trim() || null,
         photo_paths: paths,
         photo_path: paths[0],
-        category: formCat,
-        subcategory: d.sub,
-        categories: derivedCats(d),
-        vegetation: d.veg, edge_distance: d.dist, slope: d.slope, water_source: d.water,
-        flood_drain: d.drain, waste_type: d.wtype, waste_amount: d.wamount,
-        road_size: d.rsize, road_depth: d.rdepth, road_position: d.rpos, road_traffic: d.rtraffic,
-        urgent_flow: d.uflow, urgent_since: d.usince,
-        structures: simple ? null : d.struct, risks: d.checks, access_score: simple ? null : Number(d.acc),
-        risk_score: riskScore,
-        notes: $('#r-notes').value.trim() || null,
       }).select('id, status, flag_reason').single();
       if (ins.error) throw ins.error;
       // sunucu denetimi (küfür, kısa sürede çok bildirim) durumu değiştirmiş olabilir
-      const finalStatus = ins.data ? ins.data.status : status;
-      const finalReason = ins.data ? ins.data.flag_reason : flag;
+      finalStatus = ins.data ? ins.data.status : status;
+      finalReason = ins.data ? ins.data.flag_reason : flag;
+      }
 
       $('#report-form').reset(); clearShots();
       picked = null; Object.assign(place, { district: null, hood: null, pending: null });
@@ -1612,7 +1679,7 @@
       if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
       $('#score-val').textContent = '—'; $('#score-val').dataset.n = 0; $('#score-bar').style.width = '0%'; $('#cat-out').textContent = '';
       $('#score-card').removeAttribute('data-level');
-      showSuccess({ status: finalStatus, reason: finalReason, cat: sentCat, score: riskScore });
+      showSuccess({ status: finalStatus, reason: finalReason, cat: sentCat, score: riskScore, guest: !session });
     } catch (err) {
       // başarısız gönderimde yüklenen fotoğrafları geri al
       if (uploaded.length) sb.storage.from(BUCKET).remove(uploaded);
@@ -1631,10 +1698,22 @@
   const estPoints = (st, cat, score) => st !== 'approved' ? 0
     : 10 + (score >= 67 ? 5 : 0) + (cat === 'fire' ? 3 : 0) + (cat === 'urgent' ? 3 : 0);
 
-  async function showSuccess({ status, reason, cat, score }) {
+  async function showSuccess({ status, reason, cat, score, guest }) {
     const ok = status === 'approved', plus = estPoints(status, cat, score);
-    qSet('report');
     const box = $('#success');
+    if (guest) {
+      // misafir: puan yok; teşekkür + hesap açma daveti
+      box.dataset.state = 'wait';
+      $('#sx-title').textContent = 'Teşekkürler, bildirimin alındı!';
+      $('#sx-text').textContent = 'Misafir bildirimleri kısa bir yönetici kontrolünden sonra haritada görünür. Hesap açarsan bildirimlerin anında yayına girer ve puan kazanırsın.';
+      $('#sx-plus').textContent = '0'; $('#sx-total').textContent = '–'; $('#sx-bar').style.width = '0%';
+      $('#sx-next').textContent = '';
+      $('#sx-map').setAttribute('href', '#/harita'); $('#sx-map').textContent = 'Haritaya göz at';
+      show(box, true); box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
+      setTimeout(confetti, 350); if (navigator.vibrate) navigator.vibrate([20, 60, 40]);
+      return;
+    }
+    qSet('report');
     box.dataset.state = ok ? 'ok' : 'wait';
     $('#sx-title').textContent = ok ? 'Bildirimin yayında!' : 'Bildirimin alındı';
     $('#sx-text').textContent = ok
@@ -4355,7 +4434,8 @@
   /* =================== YÖNLENDİRME =================== */
   const ROUTES = { ana: 'home', proje: 'project', harita: 'map', bildir: 'report', giris: 'auth', bildirimlerim: 'mine', gelen: 'mine', yonetici: 'admin', ayarlar: 'settings', liderler: 'leaders', profil: 'profile', 'sifre-yenile': 'reset' };
   let routeSub = '';
-  const PRIVATE = ['bildir', 'bildirimlerim', 'gelen', 'ayarlar'];
+  // Bildir sayfası girişsiz de açılır (misafir bildirimi; QR afiş kampanyası)
+  const PRIVATE = ['bildirimlerim', 'gelen', 'ayarlar'];
 
   function route() {
     // maildeki bağlantıdan dönen jetonları adres çubuğundan temizle
@@ -4434,6 +4514,11 @@
   /* =================== BAŞLANGIÇ =================== */
   function init() {
     // site adı config.js'den (ör. GeoGözcü / GeoSarnıç)
+    // Discord davet bağlantısı config.js'de verilmişse Discord düğmeleri görünür
+    if (/^https:\/\/(discord\.gg|discord\.com\/invite)\//.test(cfg.DISCORD_URL || '')) {
+      $$('[data-discord]').forEach((a) => { a.href = cfg.DISCORD_URL; a.hidden = false; });
+      $$('[data-discord-wrap]').forEach((s) => { s.hidden = false; });
+    }
     if (cfg.APP_NAME) {
       $$('[data-appname]').forEach((el) => { el.textContent = cfg.APP_NAME; });
       document.title = cfg.APP_NAME + ' · Gaziemir yangın risk haritası';
@@ -4758,7 +4843,7 @@
 
     // lider tablosu
     $('#lb-cat').innerHTML = '<button type="button" class="chip on" data-lcat="all">Hepsi</button>' +
-      Object.entries(CATS).map(([k, c]) => '<button type="button" class="chip" data-lcat="' + k + '">' + c.ico + ' ' + esc(c.short) + '</button>').join('');
+      Object.entries(CATS).map(([k, c]) => '<button type="button" class="chip" data-lcat="' + k + '"><i class="cdot" data-css="--c:' + c.color + '"></i>' + esc(c.short) + '</button>').join('');
     $('#lb-period').addEventListener('click', (e) => { const b = e.target.closest('[data-period]'); if (!b) return;
       lb.period = b.dataset.period; $$('#lb-period .chip').forEach((x) => x.classList.toggle('on', x === b)); loadLeaders(); });
     $('#lb-cat').addEventListener('click', (e) => { const b = e.target.closest('[data-lcat]'); if (!b) return;
@@ -4906,7 +4991,7 @@
       onBasemap: (k) => { prefs.basemap = k; savePrefs(); },
       onNearby: showNearby,
       inArea: (lat, lng) => inIzmir(lat, lng),
-      onReportHere: () => { if (!session) { nextHash = '#/bildir'; toast('Bildirim için önce giriş yap; nokta hatırlanacak.'); location.hash = '#/giris'; } else location.hash = '#/bildir'; },
+      onReportHere: () => { location.hash = '#/bildir'; },
       searchLocal: (q) => {
         const n = norm(q).trim();
         const seen = new Set(), out = [];

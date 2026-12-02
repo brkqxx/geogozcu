@@ -354,30 +354,45 @@
   /* =================== ANA SAYFA GİRİŞİ =================== */
   let heroDone = false;
   function heroIntro() {
-    const hero = $('#view-home .home-hero'); if (!hero || heroDone) return;
+    const hero = $('#view-home .gx-hero'); if (!hero || heroDone) return;
     heroDone = true;
     homeMotion();
     if (calm()) return;
+    // giriş: film yavaşça yerine oturur, başlık satırları maskenin altından yükselir, sayılar en son gelir
     const t = g.timeline({ defaults: { ease: 'power3.out', clearProps: 'opacity,transform' } });
-    t.fromTo($('.hx-brand', hero), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .65 }, 0)
-      .fromTo($$('.hx-ln > span', hero), { opacity: 0, yPercent: 105 }, { opacity: 1, yPercent: 0, duration: 1.05, stagger: .13, ease: 'expo.out' }, .12)
-      .fromTo($('.hx-lede', hero), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .8 }, .48)
-      .fromTo($('.hx-cta', hero), { opacity: 0, y: 18, scale: .94 }, { opacity: 1, y: 0, scale: 1, duration: .75, ease: 'back.out(1.25)', clearProps: 'opacity,transform' }, .68)
-      .fromTo($('.hx-cue', hero), { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: .6 }, .94);
+    t.fromTo($('.gx-film video', hero), { scale: 1.12 }, { scale: 1, duration: 2.6, ease: 'power2.out', clearProps: 'none' }, 0)
+      .fromTo($('.gx-kicker', hero), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .7 }, .15)
+      .fromTo($$('.gx-ln > span', hero), { yPercent: 110 }, { yPercent: 0, duration: 1.1, stagger: .12, ease: 'expo.out' }, .25)
+      .fromTo($('.gx-lede', hero), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .8 }, .6)
+      .fromTo($$('.gx-act > *', hero), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .7, stagger: .08 }, .75)
+      .fromTo($$('.gx-stats > div', hero), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .8, stagger: .1 }, .9);
+    if (!window.ScrollTrigger) return;
+    // kaydırınca: film hafifçe yakınlaşır ve yukarı kayar, yazı solarak uzaklaşır (yalnız transform/opacity)
+    const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: .6 };
+    g.to($('.gx-film', hero), { yPercent: 14, scale: 1.08, ease: 'none', scrollTrigger: st });
+    g.to($('.gx-in', hero), { y: -70, opacity: 0, ease: 'none', scrollTrigger: { ...st, end: '60% top' } });
+    // ürün görüntüsü: eğik başlar, ekrana girdikçe düzleşir
+    const shot = $('.gx-shot');
+    if (shot) g.fromTo(shot, { rotateX: 16, scale: .92, y: 40 }, { rotateX: 0, scale: 1, y: 0, ease: 'none',
+      scrollTrigger: { trigger: shot, start: 'top 98%', end: 'top 30%', scrub: .6 } });
+    const vid = $('.gx-video .pv');
+    if (vid) g.fromTo(vid, { scale: .94 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: vid, start: 'top 95%', end: 'top 40%', scrub: .6 } });
   }
 
   /* =================== ANA SAYFA: SADE GİRİŞ =================== */
   function homeMotion() {
     if (!calm() && 'IntersectionObserver' in window) {
-      const targets = $$('.home-intro-copy, .home-intro-map, .home-live .live-copy, .home-steps li, .home-chips a, .home-final');
-      const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        observer.unobserve(entry.target);
-        entry.target.animate([
-          { opacity: .35, transform: 'translateY(26px)' },
-          { opacity: 1, transform: 'translateY(0)' }
-        ], { duration: 850, easing: 'cubic-bezier(.16,1,.3,1)' });
-      }), { threshold: .12, rootMargin: '0px 0px -32px 0px' });
+      // bölümler ekrana girince bir kez, sırayla: başlıklar, adımlar, liste satırları
+      const targets = $$('.gx-head, .gx-steps li, .gx-qr-copy, .gx-qr-card, .gx-list a, .gx-safe, .gx-final > *');
+      const observer = new IntersectionObserver((entries) => {
+        let i = 0;
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          observer.unobserve(entry.target);
+          entry.target.animate([{ opacity: 0, transform: 'translateY(28px)' }, { opacity: 1, transform: 'translateY(0)' }],
+            { duration: 900, delay: (i++) * 80, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+        });
+      }, { threshold: .12, rootMargin: '0px 0px -40px 0px' });
       targets.forEach((el) => observer.observe(el));
     }
     const dial = $('#hm-dial');
@@ -389,7 +404,7 @@
   /* =================== HERO FİLMİ, ÜST ÇUBUK, İMLEÇ =================== */
   let chromeDone = false;
   function heroChrome() {
-    const hero = $('#view-home .home-hero'); if (!hero || chromeDone) return;
+    const hero = $('#view-home .gx-hero'); if (!hero || chromeDone) return;
     chromeDone = true;
     // film: veri tasarrufu ya da az hareket tercihinde oynamaz (kapak görseli kalır); ekranda değilken durur
     const vid = $('#hero-video', hero);
@@ -420,10 +435,19 @@
     const items = $$('.home-row, .home-final, .proj-sec, .proj-head, .gd-wrap, .chart, .code-card', view).filter((el) => !SEEN.has(el));
     items.forEach((el) => SEEN.add(el));
     if (!items.length) return;
-    g.set(items, { y: 48, opacity: 0 });
-    ScrollTrigger.batch(items, { start: 'top 88%', once: true, onEnter: (b) => g.to(b, { y: 0, opacity: 1, duration: 1, stagger: 0.1, ease: 'expo.out', overwrite: true }) });
-    // görünür alandaysa hemen göster
-    requestAnimationFrame(() => ScrollTrigger.refresh());
+    // IntersectionObserver ile: ScrollTrigger konumları sayfa sonradan uzayınca (grafikler, bulgular yüklenince) eskide kalıyor,
+    // içindekiler bağlantısıyla atlanan bölümler görünmez kalıyordu. Gözlemci her zaman gerçek konuma bakar.
+    g.set(items, { y: 40, opacity: 0 });
+    const seen = (el) => g.to(el, { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', overwrite: true, clearProps: 'transform' });
+    if (!('IntersectionObserver' in window)) { items.forEach(seen); return; }
+    let q = [], raf = 0;
+    const io = new IntersectionObserver((ents) => {
+      ents.forEach((en) => { if (en.isIntersecting) { io.unobserve(en.target); q.push(en.target); } });
+      if (q.length && !raf) raf = requestAnimationFrame(() => { g.to(q, { y: 0, opacity: 1, duration: 0.9, stagger: 0.08, ease: 'expo.out', overwrite: true, clearProps: 'transform' }); q = []; raf = 0; });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
+    items.forEach((el) => io.observe(el));
+    // güvenlik ağı: 4 sn içinde görünmeyen bir bölüm ekrandaysa yine de göster
+    setTimeout(() => items.forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0 && +g.getProperty(el, 'opacity') < 1) seen(el); }), 4000);
   }
 
   /* =================== TANITIM TURU (kendi imleciyle gerçek arayüzü gezer, ~1 dk) =================== */
@@ -437,7 +461,7 @@
     { f: 3, t: 'Kümeler, riskin hangi mahallelerde biriktiğini gösterir. Yaklaştıkça gözlemler tek tek açılır.' },
     { f: 4, t: 'Her gözlemin 0–100 arası bir risk puanı var. Oradan geçenler, sorunun düzelip düzelmediğini oylar.' },
     { f: 8, t: 'Bildirim listesinde tüm kayıtları süzebilir, yakınındaki riskleri tek dokunuşla bulabilirsin.' },
-    { f: 9, t: 'Bir risk gördüğünde “Riskli alan bildir”e dokun: fotoğrafını ekle, konumunu işaretle, birkaç soruyu yanıtla.' },
+    { f: 9, t: 'Bir risk gördüğünde “Riskli alan bildir”e dokun: fotoğrafını ekle, konumunu işaretle, birkaç soruyu yanıtla. Hesap açman bile gerekmez.' },
     { f: 5, t: 'Katkı veren gönüllüler, liderlik tablosunda yer alır.' },
     { f: 10, t: 'Proje sayfasında yöntemi, canlı bulguları ve indirilebilir veri setini bulursun.' },
     { f: 11, t: 'Profilini buradan düzenleyebilir, bu turu dilediğin zaman yeniden izleyebilirsin.', auth: true },
@@ -669,7 +693,8 @@
   const EXPO = 'expo.out', REVEAL = 'cubic-bezier(0.16,1,0.3,1)', SOFT = 'cubic-bezier(0.25,0.8,0.3,1)';
   // görünen sayfa: üst bileşenler sırayla hafifçe yükselir (harita yalnız solar: Leaflet boyutu bozulmasın)
   function pageIn(view) {
-    if (!view || calm()) return;
+    if (!view || calm() || view.dataset.inPlayed) return; // her sayfa oturumda bir kez girer
+    view.dataset.inPlayed = '1';
     if (view.id === 'view-map') { g.fromTo(view, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power1.out', clearProps: 'opacity' }); return; }
     if (view.id === 'view-home' || view.id === 'view-auth') return; // kendi giriş animasyonları var
     const kids = [...view.children].filter((el) => { const p = getComputedStyle(el).position; return p !== 'fixed' && p !== 'sticky' && el.offsetHeight; }).slice(0, 6);
